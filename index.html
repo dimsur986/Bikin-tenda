@@ -8,6 +8,12 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,sans-serif}
 #app{display:grid;grid-template:"top top top" auto "l v r" 1fr "st st st" auto/250px 1fr 270px;height:100%}
+#eb[hidden]{display:none!important}#l label{display:flow-root}#cl svg{max-height:none!important}
+#cl polygon,#cl path{vector-effect:non-scaling-stroke;stroke-width:1px}
+#tabs{width:100%;display:flex;flex-wrap:wrap;gap:4px}#tabs [aria-current]{background:var(--ac);color:var(--bg)}
+#app[data-tab=view3d] :is(#l,#r),#app:is([data-tab=geo]) #l,#app:is([data-tab=pattern],[data-tab=cut],[data-tab=projects]) #r{display:none}
+#app[data-tab=design] #l>:not([data-g*=d],#json),#app[data-tab=projects] #l>:not([data-g*=p],#json),#app[data-tab=pattern] #l>:not([data-g*=s],#json),#app[data-tab=cut] #l>:not([data-g*=c],#json),#app[data-tab=cut] #pat>:not(#cl){display:none}
+@media(min-width:801px){#app[data-tab=view3d]{grid-template-columns:0 1fr 0}#app[data-tab=geo]{grid-template-columns:0 1fr 270px}#app:is([data-tab=pattern],[data-tab=cut],[data-tab=projects]){grid-template-columns:250px 1fr 0}}
 header{grid-area:top;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--pn);align-items:center}
 header b{margin-right:12px;font-size:15px}
 aside{background:var(--bg2);padding:10px;overflow:auto;min-height:0}
@@ -23,9 +29,9 @@ textarea{width:100%;height:90px}
 @media(max-width:800px){#app{grid-template:"top" "v" 55vh "l" "r" "st"/1fr;height:auto}}
 </style></head><body>
 <div id="app">
-<header><b>3D Tent Designer</b>
+<header><nav id="tabs"><button data-tab="design">Design</button><button data-tab="view3d">3D view</button><button data-tab="geo">Geometry editor</button><button data-tab="pattern">Pattern designer</button><button data-tab="cut">Cutting layout</button><button data-tab="projects">Projects</button></nav><b>3D Tent Designer</b>
 <select id="view" aria-label="Camera view"><option value="iso">Isometric</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option></select>
-<button id="fit">Reset view</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="newbtn">+ New tent</button><button id="lang">Bahasa Indonesia</button><label style="margin:0"><input type="checkbox" id="cPole" checked> Poles</label><label style="margin:0"><input type="checkbox" id="cNum" checked> Point numbers</label><label style="margin:0"><input type="checkbox" id="cLet" checked> Panel names</label>
+<button id="editg" aria-pressed="false">Edit geometry</button><button id="fit">Reset view</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="newbtn">+ New tent</button><button id="lang">Bahasa Indonesia</button><label style="margin:0"><input type="checkbox" id="cPole" checked> Poles</label><label style="margin:0"><input type="checkbox" id="cNum" checked> Point numbers</label><label style="margin:0"><input type="checkbox" id="cLet" checked> Panel names</label>
 <select id="mode" aria-label="Display mode"><option value="solid">Solid</option><option value="clear">Transparent</option><option value="wire">Wireframe</option></select>
 <button id="pbtn" aria-pressed="false">Show 2D patterns</button><button id="exp">Export JSON</button><label style="margin:0">Import <input type="file" id="imp" accept=".json"></label><div style="width:100%;display:flex;flex-wrap:wrap;gap:4px"><button id="tOuter" aria-pressed="false">Outer</button><button id="tInner" aria-pressed="false">Inner</button><button id="tPole" aria-pressed="false">Poles</button><button id="tNum" aria-pressed="false">Point numbers</button><button id="tLet" aria-pressed="false">Panel names</button><button id="tDoor" aria-pressed="false">Door</button><button id="tFloor" aria-pressed="false">Black floor</button><button id="tArch" aria-pressed="false">Orange frame</button><button data-view="top">Top</button><button data-view="right">Side</button><button data-view="iso">3D</button><button id="tFull">Full screen</button></div></header>
 <aside id="l"><h2>Project</h2><input id="name" value="Untitled tent" aria-label="Project name" style="width:100%">
@@ -35,11 +41,11 @@ textarea{width:100%;height:90px}
 <select id="list" aria-label="Saved projects" style="width:100%;margin:6px 0"></select>
 <button id="load">Open</button> <button id="dup">Duplicate</button> <button id="del">Delete</button>
 <h2>Orange poles, inner and door (cm)</h2><label>Orange pole 1 height <o></o><input type="range" id="o1" min="20" max="300" value="130"></label><label>Orange pole 2 height <o></o><input type="range" id="o2" min="20" max="300" value="130"></label><label>Gap between outer and inner <o></o><input type="range" id="gap" min="3" max="30" value="10"></label><label>Door width <o></o><input type="range" id="dw" min="30" max="200" value="80"></label><label>Door height <o></o><input type="range" id="dh" min="30" max="200" value="90"></label><p id="finfo"></p><button id="copyv">Copy values</button><h2>Mannequin</h2><label>Pose <select id="mpose"><option value="none">Hidden</option><option value="stand">Standing beside tent</option><option value="sit">Sitting inside</option><option value="squat">Crouching inside</option><option value="lie">Lying inside</option></select></label><label>Body height (cm)<input type="number" id="mh" min="100" max="210" value="170"></label><label>Body weight (kg)<input type="number" id="mw" min="25" max="200" value="65"></label><label>Move left or right <input type="range" id="mx" min="-500" max="500" value="0"></label><label>Move forward or back <input type="range" id="mz" min="-500" max="500" value="0"></label><label>Turn body <input type="range" id="mr" min="-180" max="180" value="0"></label><p id="mstat" role="status"></p><h2>Frame and guylines</h2><label>Frame <select id="frame"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option></select></label><label><input type="checkbox" id="guy"> Show guylines</label><label>Guyline angle from ground (°)<input type="range" id="ang" min="30" max="60"></label><div id="guyfig"></div><p id="extra"></p>
-<div id="mfg"><h2>Fabric and allowances (cm)</h2><label>Seam allowance<input type="number" data-m="seam" step="0.1"></label><label>Hem allowance<input type="number" data-m="hem" step="0.1"></label><label>Roll width<input type="number" data-m="roll"></label><label><input type="checkbox" data-m="hemmed"> Hemmed bottom, no sewn-in floor</label><label><input type="checkbox" data-m="flip"> Allow 180° flip (not for one-way fabric)</label><label><input type="checkbox" data-m="rot"> Allow 90° rotation (ignores grain)</label></div><button id="fitroll">Split panels to fit roll</button> <button id="svg">Save cutting layout (SVG)</button> <button id="dxf">Save DXF (mm)</button>
+<div id="mfg"><h2>Fabric and allowances (cm)</h2><label>Seam allowance<input type="number" data-m="seam" step="0.1"></label><label>Hem allowance<input type="number" data-m="hem" step="0.1"></label><label>Roll width<input type="number" data-m="roll"></label><label><input type="checkbox" data-m="hemmed"> Hemmed bottom, no sewn-in floor</label><label><input type="checkbox" data-m="flip"> Allow 180° flip (not for one-way fabric)</label><label><input type="checkbox" data-m="rot"> Allow 90° rotation (ignores grain)</label></div><h2>Pattern scale and sheets</h2><label>Scale <select id="sps"><option value="">Custom</option></select></label><label>1 :<input type="number" id="sc" min="1" max="1000" step="any"></label><label>Preview <select id="sview"><option value="fit">Fit to screen</option><option value="scaled">Scaled view</option><option value="real">Real size</option></select></label><label>Paper <select id="paper"></select></label><label><input type="checkbox" id="land"> Landscape</label><label>Margin (mm)<input type="number" id="marg" min="0" max="50"></label><label>Paper width (mm)<input type="number" id="pw"></label><label>Paper height (mm)<input type="number" id="ph"></label><label><input type="checkbox" id="labels"> Show pattern labels</label><label>Panel spacing (cm)<input type="number" id="space" min="0" max="20" step="0.5"></label><label>Length per roll (m, 0 = unlimited)<input type="number" id="rollLen" min="0" max="1000"></label><label>Seam preset <select id="preset"><option value="">Custom</option><option value="0.5">5 mm</option><option value="1">10 mm</option><option value="1.5">15 mm</option><option value="2">20 mm</option></select></label><button id="fitsheet">Fit to one sheet</button> <button id="sheets">Save printable sheets (HTML)</button><br><button id="fitroll">Split panels to fit roll</button> <button id="svg">Save cutting layout (SVG)</button> <button id="dxf">Save DXF (mm)</button>
 <textarea id="json" hidden readonly aria-label="Project JSON"></textarea></aside>
-<main id="v"></main><div id="pat" hidden></div>
+<main id="v"></main><div id="eb" hidden style="grid-area:v;align-self:start;z-index:2;background:var(--pn);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">Drag a point. Lock <select id="lock"><option value="-1">Free</option><option value="0">X only</option><option value="1">Y only</option><option value="2">Z only</option></select><button id="eok">Apply</button><button id="eno">Cancel</button><button id="ers">Reset point</button><span id="einfo" role="status"></span></div><div id="pat" hidden></div>
 <aside id="r"><h2>Panels</h2><table id="panels"></table><h2>Split selected panel</h2><select id="axis" aria-label="Cut direction"><option value="1">At a height</option><option value="2">Across the length</option><option value="0">Across the width</option></select> <input id="at" type="number" min="5" max="95" value="50" style="width:60px" aria-label="Cut position in percent">% <button id="split">Split</button> <button id="unsplit">Remove last split</button><h2>Edge lengths</h2><table id="edges"></table><h2>Vertices (x, y, z)</h2><table id="verts"></table><div id="vedit"></div><label><input type="checkbox" id="sym" checked> Keep left and right symmetrical</label></aside>
-<footer><span id="msg" role="status"></span><span id="sum"></span><span id="test"></span></footer>
+<footer><span id="msg" role="status"></span><span id="sum"></span><span id="test"></span><span id="stat"></span></footer>
 </div>
 <dialog id="nd" style="background:#172438;color:#EDF4FB;border:1px solid #35C4B5;max-width:320px"><h2>New tent</h2><label>Name <input id="nn" value="My tent"></label><label>Starting shape <select id="nt"></select></label><label>Frame <select id="nf"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option></select></label><label><input type="checkbox" id="ng" checked> Show guylines</label><p>For Custom shape, set the number of sides and top size under Dimensions. Undo brings back the previous tent.</p><button id="nok">Create</button> <button id="nno">Cancel</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -118,6 +124,15 @@ function cut(m,i,axis,t){
 }
 // Parametric shape, then vertex offsets, then splits. Offsets survive dimension changes.
 function topIds(type,V){if(type==='hoop'){const n=V.length/2-2;return[5+n/2,4+n+n/2]}const h=Math.max(...V.map(v=>v[1]));return[...V.keys()].filter(i=>V[i][1]>h-.01)}
+function invalid(m,V0){
+ const V=m.V,T=m.F.flatMap(([,f])=>f.slice(2).map((c,n)=>[f[0],f[n+1],c]));
+ for(const[,f]of m.F){if(len(newell(V,f))<2)return'A panel would have zero area.';if(dot(newell(V,f),newell(V0,f))<=0)return'A panel would flip over.';if(f.some((a,i)=>len(sub(V[a],V[f[(i+1)%f.length]]))<.5))return'An edge would have zero length.'}
+ for(const[k]of edges(m)){const[a,b]=k.split('–').map(Number),d=sub(V[b],V[a]);
+  for(const t of T){if(t.includes(a)||t.includes(b))continue;const e1=sub(V[t[1]],V[t[0]]),e2=sub(V[t[2]],V[t[0]]),p=cross(d,e2),det=dot(e1,p);if(Math.abs(det)<1e-7)continue;
+   const o=sub(V[a],V[t[0]]),u=dot(o,p)/det,q=cross(o,e1),v=dot(d,q)/det,w=dot(e2,q)/det;
+   if(u>1e-6&&v>1e-6&&u+v<1-1e-6&&w>1e-6&&w<1-1e-6)return'Panels would pass through each other.'}}
+ return'';
+}
 function solve(type,p,off,splits){
  let err=check(type,p);if(err)return{err};
  const m=build(type,p),base=m.V.length;
@@ -126,9 +141,11 @@ function solve(type,p,off,splits){
  if(!ang.every(v=>Number.isFinite(v)&&Math.abs(v)<=30))return{err:'Top angles must be -30 to 30 degrees.'};
  if(ang.some(v=>v)){const ids=topIds(type,m.V),cz=ids.reduce((s,i)=>s+m.V[i][2],0)/ids.length,[a,b,c]=ang.map(v=>Math.tan(v*Math.PI/180));
   for(const i of ids){const[x,y,z]=m.V[i];m.V[i]=[x+y*b,y+(z-cz)*c,z+y*a]}}
+ const V0=m.V.map(v=>v.slice());
  for(const k in off){const o=off[k];if(!m.V[k]||!Array.isArray(o)||o.length!==3||!o.every(Number.isFinite))return{err:'Invalid vertex offset.'};
   if(m.V[k][1]===0&&o[1]!==0)return{err:'Floor corners must stay on the ground.'};m.V[k]=m.V[k].map((v,j)=>v+o[j])}
  if(m.V.some(v=>v[1]<0)||!m.F.every(([,f])=>convex(m.V,f)))return{err:'That shape would fold, collapse or go below ground.'};
+ if(Object.keys(off).length){const e=invalid(m,V0);if(e)return{err:e}}
  for(const s of splits){const i=m.F.findIndex(f=>f[0]===s.face);
   if(i<0||![0,1,2].includes(s.axis)||!(s.t>0&&s.t<1)||warp(m.V,m.F[i][1])>=.01||!cut(m,i,s.axis,s.t))return{err:`Panel ${s.face} is split, and a split panel must stay flat and be crossed by its cut. Change not applied. Remove the split first.`}}
  return{m,base,err:''};
@@ -147,7 +164,7 @@ function overlaps(P){
 function flatten(V,f){
  const P=unfold(V,f),E=f.map((a,i)=>{const j=(i+1)%f.length,l3=len(sub(V[a],V[f[j]])),l2=len(sub(P[i],P[j]));return{i,j,l3,l2,err:Math.abs(l2-l3)}});
  const flatArea=Math.abs(P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2,a3=faceArea(V,f);
- return{P,E,area:flatArea,max:Math.max(...E.map(e=>e.err)),rms:Math.sqrt(E.reduce((s,e)=>s+e.err**2,0)/E.length),diff:Math.abs(flatArea-a3)/a3*100,overlap:overlaps(P),warp:warp(V,f)};
+ return{P,E,area:flatArea,max:Math.max(...E.map(e=>e.err)),ang:Math.max(...f.map((a,i)=>{const n=f.length,h=(i+n-1)%n,j=(i+1)%n,A=(u,v)=>Math.acos(Math.max(-1,Math.min(1,dot(u,v)/len(u)/len(v))));return Math.abs(A(sub(V[f[h]],V[a]),sub(V[f[j]],V[a]))-A(sub(P[h],P[i]),sub(P[j],P[i])))*180/Math.PI})),rms:Math.sqrt(E.reduce((s,e)=>s+e.err**2,0)/E.length),diff:Math.abs(flatArea-a3)/a3*100,overlap:overlaps(P),warp:warp(V,f)};
 }
 // Offset each edge of a simple polygon outward by its own allowance D[i] (mitred corners).
 function offset(P,D){
@@ -164,32 +181,34 @@ function pack(items,roll,gap){
  return{at,length:y+row,fits:items.every(i=>i.w<=roll)};
 }
 // DXF in millimetres, y up, with separate CUT, SEW and NOTCH layers.
-function dxf(items,H){
+function dxf(items,H,S=1){
+ const k=10/S,text=(x,y,h,t)=>out.push(0,'TEXT',8,'LABEL',10,(x*k).toFixed(3),20,(y*k).toFixed(3),40,(h*k).toFixed(3),1,t);
  const out=[0,'SECTION',2,'HEADER',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
- const line=(layer,a,b,it)=>out.push(0,'LINE',8,layer,10,((a[0]+it.px)*10).toFixed(3),20,((H-a[1]-it.py)*10).toFixed(3),11,((b[0]+it.px)*10).toFixed(3),21,((H-b[1]-it.py)*10).toFixed(3));
+ const line=(layer,a,b,it)=>out.push(0,'LINE',8,layer,10,((a[0]+it.px)*k).toFixed(3),20,((H-a[1]-it.py)*k).toFixed(3),11,((b[0]+it.px)*k).toFixed(3),21,((H-b[1]-it.py)*k).toFixed(3));
  items.forEach(it=>{const S=it.sew,n=S.length,sign=Math.sign(S.reduce((s,p,i)=>s+p[0]*S[(i+1)%n][1]-S[(i+1)%n][0]*p[1],0));
   it.cutl.forEach((a,i)=>line('CUT',a,it.cutl[(i+1)%it.cutl.length],it));
   S.forEach((a,i)=>{const b=S[(i+1)%n];line('SEW',a,b,it);if(it.hem[i])return;const l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];line('NOTCH',m,[m[0]+sign*(b[1]-a[1])/l*it.D[i],m[1]-sign*(b[0]-a[0])/l*it.D[i]],it)})});
+ items.forEach(it=>it.name&&text(it.px+it.w/2,H-it.py-it.h/2,4,it.name));text(0,H+4,4,`Scale 1:${S}, units mm`);
  return out.concat(0,'ENDSEC',0,'EOF').join('\n');
 }
 // Raster nesting: largest first, lowest then leftmost free spot. Cells are rounded outward.
-function nest(items,roll,gap,flip,c=2){
- const grid=[],cols=Math.ceil((roll+gap)/c)+2;
+function nest(items,roll,gap,flip,c=2,max=Infinity){
+ const grids=[],cols=Math.ceil((roll+gap)/c)+2;
  const size=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0));
  const spans=(P,h)=>Array.from({length:Math.ceil((h+gap)/c)},(_,r)=>{const lo=r*c-gap,hi=(r+1)*c,x=[];
   P.forEach((a,i)=>{const b=P[(i+1)%P.length];if(a[1]>=lo&&a[1]<=hi)x.push(a[0]);for(const y of[lo,hi])if((a[1]-y)*(b[1]-y)<0)x.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))});
   return x.length?[Math.max(0,Math.floor(Math.min(...x)/c)),Math.ceil((Math.max(...x)+gap)/c)]:[0,0]});
  let length=0;const at=[];
  for(const it of[...items].sort((a,b)=>size(b.cutl)-size(a.cutl))){
-  if(it.w>roll)return{at:items,length:Infinity,fits:false};
+  if(it.w>roll||it.h>max)return{at:items,length:Infinity,fits:false};
   const turn=p=>p.map(([x,y])=>[it.w-x,it.h-y]),opts=(flip?[it,{...it,cutl:turn(it.cutl),sew:turn(it.sew)}]:[it]).map(o=>({o,s:spans(o.cutl,it.h)}));
   let done=false;
-  for(let j=0;!done;j++)for(let i=0;!done&&i*c+it.w<=roll+1e-9;i++)for(const{o,s}of opts){
+  for(let g=0;!done;g++){const grid=grids[g]||(grids[g]=[]);for(let j=0;!done&&j*c+it.h<=max;j++)for(let i=0;!done&&i*c+it.w<=roll+1e-9;i++)for(const{o,s}of opts){
    if(s.every(([a,b],k)=>{const row=grid[j+k];if(row)for(let x=i+a;x<i+b;x++)if(row[x])return false;return true})){
     s.forEach(([a,b],k)=>(grid[j+k]||(grid[j+k]=new Uint8Array(cols))).fill(1,i+a,i+b));
-    at.push({...o,px:i*c,py:j*c});length=Math.max(length,j*c+it.h);done=true;break}}
+    const top=g?g*(max+10):0;at.push({...o,px:i*c,py:top+j*c,roll:g,end:j*c+it.h});length=Math.max(length,top+j*c+it.h);done=true;break}}}
  }
- return{at,length,fits:true};
+ return{at,length,fits:true,rolls:grids.length,total:grids.map((_,g)=>Math.max(0,...at.filter(a=>a.roll===g).map(a=>a.end))).reduce((a,b)=>a+b,0)};
 }
 function selfTest(){
  const near=(a,b)=>Math.abs(a-b)<1e-6,out=[];
@@ -212,12 +231,13 @@ function selfTest(){
 const $=id=>document.getElementById(id),COL=[0x35C4B5,0x6EA8FE,0xF2B866,0xC58CF0,0x56657d];
 const MFG={flip:false,seam:1.5,hem:3,roll:150,hemmed:true,rot:false},MAX={seam:10,hem:15,roll:400},MIN={seam:0,hem:0,roll:30};
 const goodMfg=m=>Object.fromEntries(Object.entries(MFG).map(([k,d])=>{const v=m&&m[k];return[k,typeof d==='boolean'?(typeof v==='boolean'?v:d):(Number.isFinite(v)&&v>=MIN[k]&&v<=MAX[k]?v:d)]}));
-const fresh=(type,p)=>({frame:'none',guy:false,ang:45,type,p,off:{},splits:[],hidden:[],sel:-1,v:-1,edge:'',mfg:{...MFG}});
+const fresh=(type,p)=>({frame:'none',guy:false,ang:45,type,p,off:{},splits:[],hidden:[],sel:-1,v:-1,edge:'',mfg:{...MFG},out:{s:1,view:'fit',paper:'A4',land:false,margin:10,space:1,rollLen:0,labels:true,pw:210,ph:297}});
 let hist=[],redo=[],lastKey='';
 const mark=()=>{hist.push(JSON.stringify(st));if(hist.length>100)hist.shift();redo=[];dirty=true};
 let st=fresh('hoop',{...DEF.hoop}),dirty=false,group,model,R,cam,ctl,scene;
 const say=t=>$('msg').textContent=t;
 try{
+ if(!window.THREE||!THREE.OrbitControls)throw 0;
  R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x0B1220);$('v').appendChild(R.domElement);
  scene=new THREE.Scene;cam=new THREE.PerspectiveCamera(40,1,1,20000);
  scene.add(new THREE.GridHelper(1000,20,0x35C4B5,0x22324b),new THREE.AxesHelper(80));
@@ -228,14 +248,14 @@ try{
  R.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;const b=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster;
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
   const hit=ray.intersectObjects(group.children.filter(o=>o.isMesh))[0];st.sel=hit?hit.object.userData.i:-1;refresh()};
-}catch(e){$('v').textContent='The 3D view could not start. Check that WebGL is enabled and reload.'}
+}catch(e){$('v').textContent='The 3D view could not start. The Three.js library may not have loaded. Check your connection and WebGL, then reload. Patterns and projects still work.'}
 function draw(){R&&R.render(scene,cam)}
 function fit(){if(!R)return;const M=model.V,ext=k=>Math.max(...M.map(v=>v[k]))-Math.min(...M.map(v=>v[k])),p={width:ext(0),height:ext(1),length:ext(2)},d=Math.max(p.width,p.length,p.height*1.5)*2.2/Math.min(1,cam.aspect||1);
  const v={iso:[.6,.5,.65],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.001]}[$('view').value],n=Math.hypot(...v);
  ctl.target.set(0,p.height/2,0);cam.position.set(v[0]*d/n,p.height/2+v[1]*d/n,v[2]*d/n);ctl.update();draw()}
 function refresh(){
- const sol=solve(st.type,st.p,st.off,st.splits);model=sol.m;const m=model,mode=$('mode').value;
- if(R){if(group){scene.remove(group);group.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
+ const sol=solve(st.type,st.p,st.off,st.splits);if(sol.err){say(sol.err);return}model=sol.m;syncUI();const m=model,mode=$('mode').value;
+ if(R){if(group){scene.remove(group);group.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())})}
   group=new THREE.Group;scene.add(group);
   m.F.forEach(([,f],i)=>{if(st.hidden.includes(m.F[i][0])||!(m.F[i][0].startsWith('Floor')?vis.floor:vis.outer))return;const tri=f.slice(2).flatMap((c,n)=>[f[0],f[n+1],c]),g=new THREE.BufferGeometry;
    g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flatMap(k=>m.V[k]),3));
@@ -282,13 +302,16 @@ $('dims').onchange=e=>{lastKey='';e.target.parentNode.querySelectorAll('input').
 $('panels').onchange=e=>{const i=+e.target.dataset.i;const n=model.F[i][0];mark();st.hidden=e.target.checked?st.hidden.filter(x=>x!==n):[...st.hidden,n];dirty=true;refresh()};
 let armed;
 function confirmed(key,text){if(armed===key){armed=null;return true}armed=key;say(text+' Click again to confirm.');return false}
-const data=()=>({version:1,units:'cm',name:$('name').value.trim()||'Untitled tent',type:st.type,dimensions:st.p,offsets:st.off,splits:st.splits,hidden:st.hidden,mfg:st.mfg,frame:st.frame,guy:st.guy,ang:st.ang,o1:st.o1,o2:st.o2});
+const migrate=d=>d&&d.version===1?{...d,version:2,out:{...d.out}}:d;
+const data=()=>({version:2,display:{vis:{...vis},pole:$('cPole').checked,num:$('cNum').checked,names:$('cLet').checked,mode:$('mode').value},units:'cm',name:$('name').value.trim()||'Untitled tent',type:st.type,dimensions:st.p,offsets:st.off,splits:st.splits,hidden:st.hidden,mfg:st.mfg,frame:st.frame,guy:st.guy,ang:st.ang,o1:st.o1,o2:st.o2,gap:st.gap,dw:st.dw,dh:st.dh,out:st.out});
 function open(d){
+ d=migrate(d);
  const p=d&&d.dimensions&&(d.type==='hoop'?{segs:4,...d.dimensions}:d.dimensions),off=d&&d.offsets||{},splits=d&&d.splits||[],
-  err=d&&d.version===1&&d.units==='cm'&&p&&Array.isArray(splits)&&splits.every(s=>s&&typeof s.face==='string')?solve(d.type,p,off,splits).err:'Not a tent project file.';
+  err=d&&d.version===2&&d.units==='cm'&&p&&Array.isArray(splits)&&splits.every(s=>s&&typeof s.face==='string')?solve(d.type,p,off,splits).err:'Not a tent project file.';
  if(err){say(err);return}
  const names=build(d.type,p).F.map(f=>f[0]);
- st={...fresh(d.type,{...p}),off,splits,hidden:(Array.isArray(d.hidden)?d.hidden:[]).map(h=>Number.isInteger(h)?names[h]:h).filter(h=>typeof h==='string')};hist=[];redo=[];st.mfg=goodMfg(d.mfg);if(['edges','arch'].includes(d.frame))st.frame=d.frame;st.guy=d.guy===true;for(const k of['o1','o2'])if(Number.isFinite(d[k])&&d[k]>=20&&d[k]<=500)st[k]=d[k];if(d.ang>=30&&d.ang<=60)st.ang=+d.ang;
+ st={...fresh(d.type,{...p}),off,splits,hidden:(Array.isArray(d.hidden)?d.hidden:[]).map(h=>Number.isInteger(h)?names[h]:h).filter(h=>typeof h==='string')};hist=[];redo=[];st.mfg=goodMfg(d.mfg);for(const[k,a,b]of[['gap',3,30],['dw',30,200],['dh',30,200]])if(d[k]>=a&&d[k]<=b)st[k]=+d[k];const o=d.out||{};if(o.s>=1&&o.s<=1000)st.out.s=+o.s;if(['fit','scaled','real'].includes(o.view))st.out.view=o.view;if(PAPER[o.paper])st.out.paper=o.paper;st.out.land=o.land===true;if(o.margin>=0&&o.margin<=50)st.out.margin=+o.margin;for(const[k,a,b]of[['space',0,20],['rollLen',0,1000],['pw',100,2000],['ph',100,2000]])if(o[k]>=a&&o[k]<=b)st.out[k]=+o[k];st.out.labels=o.labels!==false;
+ const q=d.display;if(q){for(const k in vis)if(typeof q.vis?.[k]==='boolean')vis[k]=q.vis[k];for(const[k,i]of[['pole','cPole'],['num','cNum'],['names','cLet']])if(typeof q[k]==='boolean')$(i).checked=q[k];if(['solid','clear','wire'].includes(q.mode))$('mode').value=q.mode}if(['edges','arch'].includes(d.frame))st.frame=d.frame;st.guy=d.guy===true;for(const k of['o1','o2'])if(Number.isFinite(d[k])&&d[k]>=20&&d[k]<=500)st[k]=d[k];if(d.ang>=30&&d.ang<=60)st.ang=+d.ang;
  $('name').value=String(d.name||'Untitled tent');dirty=false;controls();refresh();fit();say('Opened '+$('name').value);
 }
 const KEY='tent-projects';let store={},locked=false;
@@ -296,7 +319,7 @@ try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){locked=true}
 function persist(next,ok){if(locked){say('Browser storage is unreadable. Use Export JSON to keep your work.');return false}
  try{localStorage.setItem(KEY,JSON.stringify(next));store=next;listing();say(ok);return true}catch(e){say('Could not save. Use Export JSON to keep your work.');return false}}
 function listing(){const s=$('list');s.innerHTML='';Object.keys(store).forEach(n=>s.add(new Option(n,n)))}
-$('save').onclick=()=>{const d=data();if(store[d.name]&&!confirmed('save'+d.name,`"${d.name}" already exists.`))return;if(persist({...store,[d.name]:d},'Saved '+d.name))dirty=false};
+$('save').onclick=()=>{const d=data();if(store[d.name]&&!confirmed('save'+d.name,`"${d.name}" already exists.`))return;if(persist({...store,[d.name]:d},'Saved '+d.name)){dirty=false;syncUI()}};
 $('load').onclick=()=>{const n=$('list').value;if(!n){say('No saved projects yet.');return}if(dirty&&!confirmed('load'+n,'Unsaved changes will be lost.'))return;open(store[n])};
 $('dup').onclick=()=>{let n=$('list').value;if(!n)return;const d=store[n];do n+=' copy';while(store[n]);persist({...store,[n]:{...d,name:n}},'Duplicated')};
 $('del').onclick=()=>{const n=$('list').value;if(!n||!confirmed('del'+n,`Delete "${n}".`))return;const next={...store};delete next[n];persist(next,'Deleted '+n)};
@@ -308,18 +331,20 @@ $('undo').onclick=()=>step(hist,redo);$('redo').onclick=()=>step(redo,hist);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&e.target.id!=='name'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
 $('verts').onclick=e=>{const v=e.target.dataset.v;if(v!==undefined){st.v=+v;refresh()}};
 $('edges').onclick=e=>{const k=e.target.dataset.e;if(k){st.edge=st.edge===k?'':k;refresh()}};
-$('vedit').onchange=e=>{const i=st.v,j=+e.target.dataset.j,base=solve(st.type,st.p,{},[]).m.V,off={...st.off},o=[...(off[i]||[0,0,0])];
- o[j]=e.target.value===''?NaN:+e.target.value-base[i][j];off[i]=o;
+function moveVertex(i,pos,drag){
+ const base=solve(st.type,st.p,{},[]).m.V,off={...st.off},o=pos.map((x,j)=>x-base[i][j]);if(base[i][1]===0)o[1]=0;off[i]=o;
  if($('sym').checked){const flat={...st.p};delete flat.lean;delete flat.side;delete flat.ridge;
   const sym=solve(st.type,flat,{},[]).m.V,found=sym.findIndex(v=>Math.hypot(v[0]+sym[i][0],v[1]-sym[i][1],v[2]-sym[i][2])<.01),q=found<0?i:found;
-  if(q===i){if(j===0){say('This vertex is on the centre line. Turn off symmetry to move it sideways.');refresh();return}}else off[q]=[-o[0],o[1],o[2]]}
- const err=solve(st.type,st.p,off,st.splits).err;if(err){say(err);refresh();return}mark();st.off=off;say('');refresh()};
+  if(q===i){if(Math.abs(o[0])>1e-6&&!drag)return'This vertex is on the centre line. Turn off symmetry to move it sideways.';o[0]=0}else off[q]=[-o[0],o[1],o[2]]}
+ const err=solve(st.type,st.p,off,st.splits).err;if(!err)st.off=off;return err}
+$('vedit').onchange=e=>{const pos=model.V[st.v].slice();pos[+e.target.dataset.j]=e.target.value===''?NaN:+e.target.value;const before=JSON.stringify(st),err=moveVertex(st.v,pos);
+ if(!err){hist.push(before);redo=[];dirty=true}say(err);refresh()};
 $('split').onclick=()=>{if(st.sel<0){say('Select a panel first.');return}
  const splits=[...st.splits,{face:model.F[st.sel][0],axis:+$('axis').value,t:+$('at').value/100}],err=solve(st.type,st.p,st.off,splits).err;
  if(err){say(err);return}mark();st.splits=splits;st.sel=-1;st.edge='';say('');refresh()};
 $('unsplit').onclick=()=>{if(!st.splits.length){say('There are no splits to remove.');return}
  const splits=st.splits.slice(0,-1);mark();st.splits=splits;st.sel=-1;st.edge='';refresh()};
-$('type').onchange=e=>{mark();st={...fresh(e.target.value,{...DEF[e.target.value]}),mfg:st.mfg};controls();refresh();fit()};
+$('type').onchange=e=>{mark();st={...fresh(e.target.value,{...DEF[e.target.value]}),mfg:st.mfg,out:st.out};controls();refresh();fit()};
 $('view').onchange=fit;$('fit').onclick=fit;$('mode').onchange=refresh;
 function patterns(){
  if($('pat').hidden||!model)return;
@@ -334,10 +359,11 @@ function patterns(){
   const text=(p,t)=>`<text x="${p[0]}" y="${p[1]}" font-size="${fs}" fill="#EDF4FB" text-anchor="middle">${t}</text>`;
   const crease=r.warp>=.01?Q.slice(2,-1).map(q=>`<path d="M${Q[0]}L${q}" stroke="#FFD84D" stroke-dasharray="6" vector-effect="non-scaling-stroke"/>`).join(''):'';
   return`<h2>${name}</h2><svg viewBox="${x-pad} ${y-pad} ${size+2*pad} ${h+2*pad}" role="img" aria-label="${name} pattern"><polygon points="${Q.join(' ')}" fill="#172438" stroke="#35C4B5" stroke-width="2" vector-effect="non-scaling-stroke"/>${crease}${r.E.map(e=>text([(Q[e.i][0]+Q[e.j][0])/2*.88+mid[0]*.12,(Q[e.i][1]+Q[e.j][1])/2*.88+mid[1]*.12],e.l2.toFixed(1))).join('')}${Q.map((q,i)=>text(q,'V'+f[i])).join('')}</svg>
-  <p>Area ${(r.area/1e4).toFixed(3)} m². Edge error: max ${r.max.toFixed(4)} cm, RMS ${r.rms.toFixed(4)} cm. Area difference ${r.diff.toFixed(4)}%. Overlap: ${r.overlap?'<b>detected</b>':'none'}.${r.warp>=.01?` <b>Panel is not flat (${r.warp.toFixed(1)} cm).</b> This pattern matches a creased surface folded on the dashed lines, not a smooth curve.`:''}</p>`}).join('');
- $('pat').insertAdjacentHTML('afterbegin',layoutHTML());
+  <p>Area ${(r.area/1e4).toFixed(3)} m². Edge error: max ${r.max.toFixed(4)} cm, RMS ${r.rms.toFixed(4)} cm. Area difference ${r.diff.toFixed(4)}%. Angle error ${r.ang.toFixed(3)}°. Overlap: ${r.overlap?'<b>detected</b>':'none'}.${r.warp>=.01?` <b>Panel is not flat (${r.warp.toFixed(1)} cm).</b> This pattern matches a creased surface folded on the dashed lines, not a smooth curve.`:''}</p>`}).join('');
+ $('pat').insertAdjacentHTML('afterbegin','<div id="cl">'+layoutHTML()+'</div>');
 }
 $('pbtn').onclick=()=>{const p=$('pat');p.hidden=!p.hidden;$('pbtn').textContent=p.hidden?'Show 2D patterns':'Show 3D model';$('pbtn').setAttribute('aria-pressed',!p.hidden);patterns()};
+const polyArea=P=>Math.abs(P.reduce((a,p,i)=>{const q=P[(i+1)%P.length];return a+p[0]*q[1]-q[0]*p[1]},0))/2,span=(P,k)=>(Math.max(...P.map(p=>p[k]))-Math.min(...P.map(p=>p[k]))).toFixed(1);
 function layout(raw){
  const m=st.mfg,pieces=model=>model.F.filter(([n])=>!(m.hemmed&&n.startsWith('Floor'))).map(([name,f])=>{
   const hem=f.map((a,i)=>m.hemmed&&model.V[a][1]<.01&&model.V[f[(i+1)%f.length]][1]<.01),D=hem.map(h=>h?m.hem:m.seam);
@@ -350,27 +376,30 @@ function layout(raw){
   let b=size();
   if(m.rot&&b.h<=m.roll&&(b.h>b.w||b.w>m.roll)){const turn=([x,y])=>[-y,x];sew=sew.map(turn);cutl=cutl.map(turn);b=size()}
   const move=([x,y])=>[x-b.x,y-b.y];
-  return{name,bent:warp(model.V,f)>=.01,sew:sew.map(move),cutl:cutl.map(move),hem,D,w:b.w,h:b.h}});
+  const seam=f.map((a,i)=>[a,f[(i+1)%f.length]].map(k=>model.V[k].map(x=>x.toFixed(1))).sort().join('|'));
+  return{name,seam,bent:warp(model.V,f)>=.01,sew:sew.map(move),cutl:cutl.map(move),hem,D,w:b.w,h:b.h}});
  // Too-wide flat pieces are halved on a copy, so the design itself is unchanged.
  const c={V:model.V.map(v=>v.slice()),F:model.F.map(([n,f])=>[n,f.slice()])},auto=new Set,copy=c=>({V:c.V.map(v=>v.slice()),F:c.F.map(([n,f])=>[n,f.slice()])});
  let items=pieces(c);
  for(let k=0;k<(raw?0:80);k++){const wide=items.find(i=>i.w>m.roll);if(!wide)break;const at=c.F.findIndex(f=>f[0]===wide.name);if(warp(c.V,c.F[at][1])>=.01)break;let best;
   for(const axis of[0,1,2]){const t=copy(c);if(!cut(t,at,axis,.5))continue;const its=pieces(t),w=Math.max(...its.filter(i=>i.name===wide.name+' A'||i.name===wide.name+' B').map(i=>i.w));if(w<wide.w-.1&&(!best||w<best.w))best={w,t,its}}
   if(!best)break;c.V=best.t.V;c.F=best.t.F;items=best.its;auto.add(wide.name.replace(/( [AB])+$/,''))}
- const s=pack(items,m.roll,1),t=s.fits?nest(items,m.roll,1,m.flip):s,r=t.length<s.length?t:s;
+ const o=st.out,max=o.rollLen>0?o.rollLen*100:Infinity,s=pack(items,m.roll,o.space),t=s.fits?nest(items,m.roll,o.space,m.flip,2,max):s,r=max<Infinity||t.length<s.length?t:s;
  const poly=(p,a)=>`<polygon points="${p.map(q=>q.map(v=>v.toFixed(2))).join(' ')}" fill="none" stroke="#000" ${a}/>`;
+ const codes={},code=k=>codes[k]||(codes[k]='E'+String(Object.keys(codes).length+1).padStart(2,'0'));
  const body=r.at.map(it=>{const S=it.sew,n=S.length,sign=Math.sign(S.reduce((s,p,i)=>s+p[0]*S[(i+1)%n][1]-S[(i+1)%n][0]*p[1],0));
   // Notches sit at the middle of each seamed edge, so mating edges line up.
   const notch=S.map((a,i)=>{if(it.hem[i])return'';const b=S[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;return`<path d="M${x} ${y}l${sign*(b[1]-a[1])/l*it.D[i]} ${-sign*(b[0]-a[0])/l*it.D[i]}" stroke="#000" stroke-width=".1"/>`}).join('');
-  return`<g transform="translate(${it.px} ${it.py})">${poly(it.cutl,'stroke-width=".15"')}${poly(S,'stroke-width=".08" stroke-dasharray="1 .6"')}${notch}<text x="${it.w/2}" y="${it.h/2}" font-size="4" text-anchor="middle">${it.name}</text></g>`}).join('');
+  return`<g transform="translate(${it.px} ${it.py})">${poly(it.cutl,'stroke-width=".15"')}${poly(S,'stroke-width=".08" stroke-dasharray="1 .6"')}${notch}<text x="${it.w/2}" y="${it.h/2}" font-size="4" text-anchor="middle">${it.name}</text>${st.out.labels?`<text x="${it.w/2}" y="${it.h/2+4}" font-size="2.5" text-anchor="middle">finished ${span(S,0)} × ${span(S,1)} cm, ${(polyArea(S)/1e4).toFixed(3)} m²</text><text x="${it.w/2}" y="${it.h/2+7}" font-size="2.5" text-anchor="middle">cut ${it.w.toFixed(1)} × ${it.h.toFixed(1)} cm, seam ${m.seam} hem ${m.hem}</text><path d="M${it.w/2} ${it.h/2+9}v12m-2-9l2-3l2 3" fill="none" stroke="#000" stroke-width=".2"/>${S.map((a,i)=>{const b=S[(i+1)%n];return`<text x="${(a[0]+b[0])/2*.9+it.w*.05}" y="${(a[1]+b[1])/2*.9+it.h*.05}" font-size="2.5" text-anchor="middle">${it.hem[i]?'HEM':code(it.seam[i])} ${Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)}</text>`}).join('')}`:''}</g>`}).join('');
  const used=r.at.reduce((s,it)=>s+Math.abs(it.cutl.reduce((a,p,i)=>{const q=it.cutl[(i+1)%it.cutl.length];return a+p[0]*q[1]-q[0]*p[1]},0))/2,0);
  const H=Math.ceil(r.length*10)/10;
- return{...r,used,auto:[...auto],svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${m.roll}cm" height="${H}cm" viewBox="0 0 ${m.roll} ${H}" style="background:#fff">${body}</svg>`};
+ return{...r,used,body,H,auto:[...auto],svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${m.roll}cm" height="${H}cm" viewBox="0 0 ${m.roll} ${H}" style="background:#fff">${body}</svg>`};
 }
 function layoutHTML(){
  const l=layout();
+ if(!l.fits&&l.at.every(i=>i.w<=st.mfg.roll))return'<h2>Cutting layout</h2><p>A panel is longer than one roll. Increase the roll length.</p>';
  if(!l.fits)return`<h2>Cutting layout</h2><p><b>Too wide for the ${st.mfg.roll} cm roll:</b> ${l.at.filter(i=>i.w>st.mfg.roll).map(i=>`${i.name} (${i.w.toFixed(0)} cm with allowances)`).join(', ')}. Split these across the width, use a wider roll or try rotation.</p>`;
- return`<h2>Cutting layout</h2><p>Estimated roll length <b>${(l.length/100).toFixed(2)} m</b> at ${st.mfg.roll} cm wide. Cut area ${(l.used/1e4).toFixed(2)} m², use of roll ${(l.used/(st.mfg.roll*l.length)*100).toFixed(0)}%. Panels are nested by shape; this is a good fit, not a proven optimum. Excludes shrinkage, mistakes and reinforcements. Solid line: cut. Dashed: sew. Level bottom edges run along the roll.</p>${l.auto.length?`<p><b>Split to fit the roll:</b> ${l.auto.join(', ')}. The extra seams include allowance.</p>`:''}${l.at.some(i=>i.bent)?`<p><b>Not flat:</b> ${l.at.filter(i=>i.bent).map(i=>i.name).join(', ')}. These pieces assume a creased surface. Check the fold lines in the panel drawings below before cutting.</p>`:''}${l.svg}`;
+ return`<h2>Cutting layout</h2><p>Estimated roll length <b>${((l.total??l.length)/100).toFixed(2)} m</b> in ${l.rolls||1} roll(s) at ${st.mfg.roll} cm wide. Cut area ${(l.used/1e4).toFixed(2)} m², use of roll ${(l.used/(st.mfg.roll*(l.total??l.length))*100).toFixed(0)}%, waste ${((st.mfg.roll*(l.total??l.length)-l.used)/1e4).toFixed(2)} m². Panels are nested by shape; this is a good fit, not a proven optimum. Excludes shrinkage, mistakes and reinforcements. Solid line: cut. Dashed: sew. Level bottom edges run along the roll.</p>${l.auto.length?`<p><b>Split to fit the roll:</b> ${l.auto.join(', ')}. The extra seams include allowance.</p>`:''}${l.at.some(i=>i.bent)?`<p><b>Not flat:</b> ${l.at.filter(i=>i.bent).map(i=>i.name).join(', ')}. These pieces assume a creased surface. Check the fold lines in the panel drawings below before cutting.</p>`:''}<div style="overflow:auto">${preview(l)}</div>`;
 }
 $('mfg').onchange=e=>{const k=e.target.dataset.m,v=e.target.type==='checkbox'?e.target.checked:+e.target.value;
  if(typeof v==='number'&&(e.target.value===''||v<MIN[k]||v>MAX[k])){say(`Enter ${MIN[k]} to ${MAX[k]} cm.`);controls();return}mark();st.mfg={...st.mfg,[k]:v};say('');patterns()};
@@ -380,8 +409,8 @@ async function saveFile(text,ext,type,ok){
   else{const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
   say(ok)}
  catch(e){const t=$('json');t.hidden=false;t.value=text;t.select();say('Download unavailable or cancelled. Copy the text from the left panel.')}}
-$('svg').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(l.svg,'svg','image/svg+xml','Layout saved.')};
-$('dxf').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(dxf(l.at,l.length),'dxf','application/dxf','DXF saved.')};
+$('svg').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(scaled(l),'svg','image/svg+xml','Layout saved.')};
+$('dxf').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(dxf(l.at,l.length,st.out.s),'dxf','application/dxf','DXF saved.')};
 // Halve the first too-wide panel along whichever axis narrows it most, then repeat.
 $('fitroll').onclick=()=>{const keep=model,had=st.splits.length;let splits=[...st.splits];
  const trial=s=>{const r=solve(st.type,st.p,st.off,s);if(r.err)return null;model=r.m;return layout(true).at};
@@ -424,10 +453,11 @@ function extras(m){
 }
 $('frame').onchange=e=>{mark();st.frame=e.target.value;refresh()};
 $('guy').onchange=e=>{mark();st.guy=e.target.checked;refresh()};
-$('ang').oninput=e=>{st.ang=+e.target.value;dirty=true;refresh()};
+$('ang').onchange=()=>{lastKey=''};
+$('ang').oninput=e=>{if(lastKey!=='ang'){mark();lastKey='ang'}st.ang=+e.target.value;dirty=true;refresh()};
 $('newbtn').onclick=()=>{$('nt').innerHTML=$('type').innerHTML;$('nt').value='custom';$('nd').showModal();if(lang==='id')tr($('nd'))};
 $('nno').onclick=()=>$('nd').close();
-$('nok').onclick=()=>{mark();const t=$('nt').value;st={...fresh(t,{...DEF[t]}),mfg:st.mfg,frame:$('nf').value,guy:$('ng').checked};$('name').value=$('nn').value.trim()||'My tent';$('nd').close();controls();refresh();fit()};
+$('nok').onclick=()=>{mark();const t=$('nt').value;st={...fresh(t,{...DEF[t]}),mfg:st.mfg,out:st.out,frame:$('nf').value,guy:$('ng').checked};$('name').value=$('nn').value.trim()||'My tent';$('nd').close();controls();refresh();fit()};
 Object.assign(D,{'Top angle':'Sudut atas','Lean front or back':'Miring depan atau belakang','Lean left or right':'Miring kiri atau kanan','Ridge slope':'Kemiringan bubungan','Reset top angle':'Atur ulang sudut atas','+ New tent':'+ Buat tenda baru','New tent':'Tenda baru','Custom shape':'Bentuk bebas','Number of sides':'Jumlah sisi','Top size':'Ukuran atap','Frame and guylines':'Rangka dan guyline','No frame':'Tanpa rangka','Straight poles on seams':'Pole lurus di sambungan','Crossing arch poles':'Pole lengkung menyilang',Frame:'Rangka','Show guylines':'Tampilkan guyline','Guyline angle from ground':'Sudut guyline dari tanah','Starting shape':'Bentuk awal',Name:'Nama',Create:'Buat',Cancel:'Batal','Frame length in total':'Total panjang rangka','rope in total':'total tali',Guylines:'Guyline',Panel:'Panel'});
 Object.assign(D,{'Download unavailable or cancelled. Copy the text from the left panel.':'Unduhan tidak tersedia atau dibatalkan. Salin teks dari panel kiri.','Not flat:':'Tidak rata:','These pieces assume a creased surface. Check the fold lines in the panel drawings below before cutting.':'Potongan ini menganggap permukaannya berlipat. Periksa garis lipat pada gambar panel di bawah sebelum memotong.'});
 rx=makeRx();
@@ -474,9 +504,14 @@ const vis={outer:true,inner:false,door:false,floor:true};
 const arcLen=l=>l.slice(1).reduce((t,v,i)=>t+len(sub(v,l[i])),0);
 function layers(m,arches){
  const lo=[0,1,2].map(k=>Math.min(...m.V.map(v=>v[k]))),hi=[0,1,2].map(k=>Math.max(...m.V.map(v=>v[k]))),g=+$('gap').value;
- // Inner: the outer shape shrunk toward the floor centre by about the chosen gap.
- const f=[1-2*g/(hi[0]-lo[0]),1-g/hi[1],1-2*g/(hi[2]-lo[2])],c=[(lo[0]+hi[0])/2,0,(lo[2]+hi[2])/2];
- const inner={F:m.F,V:m.V.map(v=>v.map((x,k)=>c[k]+(x-c[k])*f[k]))};
+ // Inner: each vertex solved so its adjacent panels sit one gap inward (least squares).
+ const c=[(lo[0]+hi[0])/2,0,(lo[2]+hi[2])/2],mid=[c[0],hi[1]/3,c[2]];
+ const N=m.F.filter(f=>!f[0].startsWith('Floor')).map(([,f])=>{let n=newell(m.V,f);const L=len(n),p=[0,1,2].map(k=>f.reduce((t,i)=>t+m.V[i][k],0)/f.length),sg=dot(n,sub(p,mid))<0?-1:1;return{f,n:n.map(x=>x*sg/L)}});
+ const inner={F:m.F,V:m.V.map((v,i)=>{const M=[[1e-6,0,0],[0,1e-6,0],[0,0,1e-6]],r=[0,0,0];
+  for(const{f,n}of N)if(f.includes(i))for(let a=0;a<3;a++){r[a]-=g*n[a];for(let b=0;b<3;b++)M[a][b]+=n[a]*n[b]}
+  if(v[1]<.01){r[1]=0;M[1]=[0,1,0];M[0][1]=M[2][1]=0}
+  const det=A=>dot(A[0],cross(A[1],A[2])),D=det(M),d=[0,1,2].map(k=>det(M.map((row,a)=>row.map((x,b)=>b===k?r[a]:x)))/D),L=len(d),lim=L>4*g?4*g/L:1;
+  return v.map((x,k)=>x+d[k]*lim)})};
  const add=(pts,color)=>{if(R&&group)group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(...v))),new THREE.LineBasicMaterial({color})))};
  if(vis.inner)for(const[name,face]of m.F)if(!name.startsWith('Floor'))add([...face,face[0]].map(k=>inner.V[k]),0xF27EB5);
  // Door: an arch projected onto the front of the fabric.
@@ -494,7 +529,7 @@ function layers(m,arches){
  const peak=Math.round(hi[1]);for(const k of['o1','o2','gap','dw','dh']){const e=$(k);if(k[0]==='o')e.value=st[k]??peak;e.previousElementSibling.textContent=e.value}
  const on={tOuter:vis.outer,tInner:vis.inner,tDoor:vis.door,tFloor:vis.floor,tArch:st.frame==='arch',tPole:$('cPole').checked,tNum:$('cNum').checked,tLet:$('cLet').checked};
  for(const k in on){$(k).setAttribute('aria-pressed',on[k]);$(k).style.background=on[k]?'#35C4B5':'';$(k).style.color=on[k]?'#0B1220':''}
- return vis.inner?inner:m;
+ return inner;
 }
 for(const[i,k]of[['tOuter','outer'],['tInner','inner'],['tDoor','door'],['tFloor','floor']])$(i).onclick=()=>{vis[k]=!vis[k];refresh()};
 for(const[i,c]of[['tPole','cPole'],['tNum','cNum'],['tLet','cLet']])$(i).onclick=()=>{$(c).checked=!$(c).checked;refresh()};
@@ -502,11 +537,70 @@ $('tArch').onclick=()=>{mark();st.frame=st.frame==='arch'?'none':'arch';$('frame
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{$('view').value=b.dataset.view;fit()};
 $('tFull').onclick=()=>{const no=()=>say('Full screen is not available here.');if(document.fullscreenElement)document.exitFullscreen();else $('app').requestFullscreen?$('app').requestFullscreen().catch(no):no()};
 for(const k of['o1','o2']){$(k).oninput=e=>{if(lastKey!==k){mark();lastKey=k}st[k]=+e.target.value;st.frame='arch';$('frame').value='arch';refresh()};$(k).onchange=()=>{lastKey=''}}
-for(const k of['gap','dw','dh'])$(k).oninput=()=>{vis[k==='gap'?'inner':'door']=true;refresh()};
+for(const k of['gap','dw','dh'])$(k).onchange=()=>{lastKey=''};
+for(const k of['gap','dw','dh'])$(k).oninput=e=>{if(lastKey!==k){mark();lastKey=k}st[k]=+e.target.value;vis[k==='gap'?'inner':'door']=true;refresh()};
 $('copyv').onclick=()=>{const text=JSON.stringify(st.p)+'\n'+$('finfo').textContent,box=()=>{const t=$('json');t.hidden=false;t.value=text;t.select();say('Copy the text from the left panel.')};
  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>say('Copied.'),box):box()};
 Object.assign(D,{Door:'Pintu','Black floor':'Lantai hitam','Orange frame':'Frame oranye','Full screen':'Layar penuh','Orange poles, inner and door (cm)':'Pole oranye, inner, dan pintu (cm)','Orange pole 1 height':'Tinggi pole oranye 1','Orange pole 2 height':'Tinggi pole oranye 2','Gap between outer and inner':'Jarak outer ke inner','Door width':'Lebar pintu','Door height':'Tinggi pintu','Copy values':'Salin nilai','Copied.':'Tersalin.'});
 rx=makeRx();
+
+const PAPER={Custom:[0,0],A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]},SC=[1,2,5,10,20,25,50];
+for(const n of SC)$('sps').add(new Option('1:'+n,n));for(const n in PAPER)$('paper').add(new Option(n,n));
+function syncUI(){const o=st.out;$('sc').value=o.s;$('sps').value=SC.includes(o.s)?o.s:'';$('sview').value=o.view;$('paper').value=o.paper;$('land').checked=o.land;$('marg').value=o.margin;for(const k of['pw','ph','space','rollLen'])$(k).value=o[k];$('labels').checked=o.labels;
+ const bad=model.F.filter(([,f])=>{const r=flatten(model.V,f);return r.warp>=.01||r.max>.1||r.ang>.1||r.overlap}).length,id=lang==='id';
+ $('stat').textContent=`${id?'Desain':'Design'}: ${$('name').value} (${st.type}). ${id?'Titik':'Vertex'}: ${st.v<0?'-':'V'+st.v}. ${id?'Skala':'Scale'} 1:${o.s}. ${id?'Akurasi pola':'Pattern accuracy'}: ${bad?bad+(id?' panel pendekatan':' panel(s) approximate'):(id?'sesuai':'exact')}. ${id?'Geometri valid':'Geometry valid'}. ${dirty?(id?'Belum disimpan':'Unsaved changes'):(id?'Tidak ada perubahan':'No unsaved changes')}.`;
+ for(const[k,d]of[['gap',10],['dw',80],['dh',90]])$(k).value=st[k]??d;
+ $('eb').hidden=!snap;const i=st.v;$('einfo').textContent=i>=0&&model.V[i]?`V${i}: ${model.V[i].map(x=>x.toFixed(1)).join(', ')} cm. Edges: ${edges(model).filter(([k])=>k.split('–').includes(String(i))).length}. Panels: ${model.F.filter(f=>f[1].includes(i)).map(f=>f[0]).join(', ')}`:'No point selected.'}
+const wrap=(l,size,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="0 -12 ${st.mfg.roll} ${l.H+12}" style="background:#fff;${extra}"><text x="1" y="-4" font-size="4">Scale 1:${st.out.s}. Dimensions shown are real cm. Arrow = grain.</text>${l.body}</svg>`;
+const mm=(l,S)=>`width="${st.mfg.roll*10/S}mm" height="${(l.H+12)*10/S}mm"`;
+const scaled=l=>wrap(l,mm(l,st.out.s));
+const preview=l=>st.out.view==='fit'?wrap(l,'width="100%"'):wrap(l,mm(l,st.out.view==='real'?1:st.out.s),'max-width:none;max-height:none');
+const paper=()=>st.out.paper==='Custom'?[st.out.pw,st.out.ph]:PAPER[st.out.paper];
+const page=()=>{const[a,b]=paper(),[w,h]=st.out.land?[b,a]:[a,b];return[w-2*st.out.margin,h-2*st.out.margin]};
+function setOut(o){mark();st.out={...st.out,...o};syncUI();patterns()}
+$('sps').onchange=e=>e.target.value&&setOut({s:+e.target.value});
+$('sc').onchange=e=>{const v=+e.target.value;v>=1&&v<=1000?setOut({s:v}):syncUI()};
+$('sview').onchange=e=>setOut({view:e.target.value});$('paper').onchange=e=>setOut({paper:e.target.value});$('land').onchange=e=>setOut({land:e.target.checked});
+$('marg').onchange=e=>setOut({margin:Math.min(50,Math.max(0,+e.target.value||0))});
+$('fitsheet').onclick=()=>{const l=layout(),[w,h]=page();setOut({s:Math.max(1,Math.ceil(Math.max(st.mfg.roll*10/w,(l.H+12)*10/h)))});say('Scale set to 1:'+st.out.s)};
+$('sheets').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}
+ const S=st.out.s,[w,h]=page(),cw=w*S/10,ch=h*S/10,cols=Math.ceil(st.mfg.roll/cw-1e-9),rows=Math.ceil((l.H+12)/ch-1e-9);
+ if(cols*rows>600){say(`That needs ${cols*rows} sheets. Use a smaller scale or larger paper.`);return}
+ let out='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out+=`<section><svg width="${w}mm" height="${h}mm" viewBox="${c*cw} ${r*ch-12} ${cw} ${ch}"><text x="1" y="-4" font-size="4">Scale 1:${S}</text>${l.body}</svg><small>Row ${r+1}/${rows}, column ${c+1}/${cols}, 1:${S}</small></section>`;
+ const[a,b]=paper();
+ saveFile(`<!doctype html><meta charset="utf-8"><style>@page{size:${st.out.land?b:a}mm ${st.out.land?a:b}mm;margin:0}body{margin:0}section{position:relative;padding:${st.out.margin}mm;break-after:page}svg{display:block;outline:.2mm dashed #888}small{position:absolute;left:${st.out.margin}mm;top:0;font:7px sans-serif}</style>${out}`,'html','text/html',`${cols*rows} sheets saved. Print at 100% scale.`)};
+let snap=null,snapLen=0,drag=null;
+const editEnd=()=>{snap=null;drag=null;$('editg').setAttribute('aria-pressed',false);refresh()};
+$('editg').onclick=()=>{if(snap){editEnd();return}if($('pat').hidden===false)$('pbtn').click();snap=JSON.stringify(st);snapLen=hist.length;$('editg').setAttribute('aria-pressed',true);refresh()};
+$('eok').onclick=()=>{editEnd();say('Geometry applied. Use Save project to keep it.')};
+$('eno').onclick=()=>{st=JSON.parse(snap);hist.length=Math.min(hist.length,snapLen);redo=[];controls();editEnd();say('Changes cancelled.')};
+$('ers').onclick=()=>{if(st.v<0)return;const p=JSON.parse(snap),was=solve(p.type,p.p,p.off,[]).m;if(p.type!==st.type||!was.V[st.v])return;const before=JSON.stringify(st),err=moveVertex(st.v,was.V[st.v]);if(!err){hist.push(before);redo=[]}say(err);refresh()};
+if(R){const el=R.domElement,ray=new THREE.Raycaster,V3=v=>new THREE.Vector3(...v);
+ const aim=e=>{const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam)};
+ el.parentNode.addEventListener('pointerdown',e=>{if(!snap||e.button)return;const b=el.getBoundingClientRect(),base=solve(st.type,st.p,st.off,[]).m.V.length;let best=16,hit=-1;
+  model.V.slice(0,base).forEach((v,i)=>{const q=V3(v).project(cam),d=Math.hypot((q.x+1)/2*b.width+b.left-e.clientX,(1-q.y)/2*b.height+b.top-e.clientY);if(d<best){best=d;hit=i}});
+  if(hit<0)return;e.stopPropagation();e.preventDefault();st.v=hit;const p=V3(model.V[hit]);
+  drag={i:hit,p,plane:new THREE.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3),p),before:JSON.stringify(st),moved:false};
+  aim(e);drag.grab=point();refresh()},true);
+ function point(){const k=+$('lock').value;if(k<0)return ray.ray.intersectPlane(drag.plane,new THREE.Vector3);
+  const u=V3([0,1,2].map(j=>+(j===k))),d=ray.ray.direction,w=drag.p.clone().sub(ray.ray.origin),c=u.dot(d),den=1-c*c;return den<.02?null:u.multiplyScalar((c*d.dot(w)-u.dot(w))/den).add(drag.p)}
+ addEventListener('pointermove',e=>{if(!drag)return;aim(e);const q=point();if(!q||!drag.grab)return;const t=drag.p.clone().add(q.sub(drag.grab));t.y=Math.max(0,t.y);
+  const err=moveVertex(drag.i,t.toArray(),true);say(err?err+' Last valid shape kept.':'');if(!err){drag.moved=true;if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;refresh()})}});
+ const up=()=>{if(!drag)return;if(drag.moved){hist.push(drag.before);redo=[];dirty=true}drag=null;refresh()};
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);}
+
+let g='d';for(const e of $('l').children){if(e.id==='json')continue;const t=e.textContent;
+ if(e.tagName==='H2')g=t.startsWith('Saved')?'p':t.startsWith('Pattern scale')?'s':'d';if(e.id==='mfg'||e.id==='fitroll')g='c';
+ e.dataset.g=e.id==='name'?'dp':['svg','dxf'].includes(e.id)?'sc':g}
+for(const[i,k]of[['rollLen','c'],['space','c'],['preset','c'],['labels','sc']])$(i).closest('label').dataset.g=k;
+function tab(k){if(k!=='geo'&&snap)editEnd();$('app').dataset.tab=k;for(const b of $('tabs').children)b.toggleAttribute('aria-current',b.dataset.tab===k);
+ const flat=k==='pattern'||k==='cut';if($('pat').hidden===flat)$('pbtn').click();else patterns();if(k==='geo'&&!snap&&R)$('editg').click()}
+$('tabs').onclick=e=>{if(e.target.dataset.tab)tab(e.target.dataset.tab)};
+for(const k of['pw','ph','space','rollLen'])$(k).onchange=e=>{const v=+e.target.value;e.target.value!==''&&v>=+(k[0]==='p'?100:0)&&v<=(k[0]==='p'?2000:k==='space'?20:1000)?setOut({[k]:v}):syncUI()};
+$('labels').onchange=e=>setOut({labels:e.target.checked});
+$('preset').onchange=e=>{if(!e.target.value)return;mark();st.mfg={...st.mfg,seam:+e.target.value};controls();refresh()};
+Object.assign(D,{'Design':'Desain','3D view':'Tampilan 3D','Geometry editor':'Editor geometri','Pattern designer':'Perancang pola','Projects':'Proyek','Edit geometry':'Ubah geometri','Drag a point. Lock':'Seret titik. Kunci','Free':'Bebas','X only':'Hanya X','Y only':'Hanya Y','Z only':'Hanya Z','Apply':'Terapkan','Reset point':'Kembalikan titik','Pattern scale and sheets':'Skala pola dan lembar','Scale':'Skala','Preview':'Pratinjau','Fit to screen':'Pas layar','Scaled view':'Tampilan berskala','Real size':'Ukuran asli','Paper':'Kertas','Landscape':'Lanskap','Margin (mm)':'Margin (mm)','Fit to one sheet':'Paskan ke satu lembar','Save printable sheets (HTML)':'Simpan lembar cetak (HTML)','Paper width (mm)':'Lebar kertas (mm)','Paper height (mm)':'Tinggi kertas (mm)','Show pattern labels':'Tampilkan label pola','Panel spacing (cm)':'Jarak antar-panel (cm)','Length per roll (m, 0 = unlimited)':'Panjang per rol (m, 0 = tanpa batas)','Seam preset':'Pilihan kampuh'});
+rx=makeRx();$('save').addEventListener('click',()=>syncUI());
 const [ok,n]=selfTest();$('test').textContent=`Geometry self-test ${ok}/${n} passed`;
-controls();listing();refresh();language();setTimeout(fit,50);
+controls();listing();refresh();language();tab('design');setTimeout(fit,50);
 </script></body></html>
