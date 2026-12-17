@@ -37,6 +37,7 @@ textarea{width:100%;height:90px}
 <aside id="l"><h2>Project</h2><input id="name" value="Untitled tent" aria-label="Project name" style="width:100%">
 <label>Tent type <select id="type"><option value="custom">Custom shape</option><option value="hoop">Hoop tent with poles</option><option value="mid">Mid tent</option><option value="tunnel">Tunnel (faceted)</option><option value="dome">Geodesic dome 1V</option><option value="ridge">Ridge with walls</option><option value="aframe">A-frame</option><option value="pyramid">Pyramid</option></select></label>
 <h2>Dimensions (cm)</h2><div id="dims"></div><p id="pole"></p><div id="tang"></div>
+<div id="vest"><h2>Front vestibule (cm)</h2><label>Vestibule length <o></o><input type="range" data-v="vlen" min="0" max="300"></label><label>Peg moved sideways <o></o><input type="range" data-v="vx" min="-200" max="200"></label><p id="vinfo"></p></div>
 <h2>Saved in this browser</h2><button id="save">Save project</button>
 <select id="list" aria-label="Saved projects" style="width:100%;margin:6px 0"></select>
 <button id="load">Open</button> <button id="dup">Duplicate</button> <button id="del">Delete</button>
@@ -73,7 +74,14 @@ function guys(m,deg){
  if(!pts.length)pts=edges(m).map(([k])=>k.split('–').map(Number)).filter(([a,b])=>m.V[a][1]+m.V[b][1]>1).map(([a,b])=>m.V[a].map((x,i)=>(x+m.V[b][i])/2)).filter(off);
  return pts.map(v=>{const d=v[1]/Math.tan(deg*Math.PI/180),r=Math.hypot(v[0],v[2]),peg=[v[0]+v[0]/r*d,0,v[2]+v[2]/r*d];return{from:v,peg,len:len(sub(v,peg))}});
 }
+// Optional front vestibule: a ground peg replaces the front face with one triangle per upper edge.
 function build(type,p){
+ const m=buildBase(type,p),i=m.F.findIndex(f=>/^Front (gable|wall|end)$/.test(f[0]));if(!(p.vlen>0)||i<0||type==='hoop')return m;
+ const f=m.F[i][1],P=m.V.push([p.vx||0,0,Math.max(...f.map(k=>m.V[k][2]))+p.vlen])-1;
+ const T=f.map((a,j)=>[a,f[(j+1)%f.length]]).filter(([a,b])=>m.V[a][1]>0||m.V[b][1]>0).map(([a,b],n)=>['Vestibule '+String.fromCharCode(65+n),[a,P,b].reverse()]);
+ m.F.splice(i,1,...T);return m;
+}
+function buildBase(type,p){
  if(type==='custom'){const n=Math.round(p.sides),s=p.top/100,ring=(f,y)=>Array.from({length:n},(_,k)=>{const a=2*Math.PI*(k+.5)/n;return[f*p.width/2*Math.sin(a),y,f*p.length/2*Math.cos(a)]}),V=ring(1,0),ids=[...V.keys()];
   V.push(...(s?ring(s,p.height):[[0,p.height,0]]));
   const F=ids.map(k=>{const j=(k+1)%n;return['Panel '+String.fromCharCode(65+k),s?[k,j,n+j,n+k]:[k,j,n]]});
@@ -135,6 +143,7 @@ function invalid(m,V0){
 }
 function solve(type,p,off,splits){
  let err=check(type,p);if(err)return{err};
+ if(!((p.vlen??0)>=0&&(p.vlen??0)<=300&&Math.abs(p.vx??0)<=200))return{err:'Vestibule must be 0 to 300 cm long, with a side offset up to 200 cm.'};
  const m=build(type,p),base=m.V.length;
  // Top-end angles move only the highest points, so they survive dimension changes.
  const ang=['lean','side','ridge'].map(k=>p[k]||0);
@@ -502,18 +511,20 @@ Object.assign(D,{'Fabric strips over the arch':'Jumlah bidang kain pada lengkung
 rx=makeRx();
 const vis={outer:true,inner:false,door:false,floor:true};
 const arcLen=l=>l.slice(1).reduce((t,v,i)=>t+len(sub(v,l[i])),0);
-function layers(m,arches){
+function body(m){if(!(st.p.vlen>0))return m;const p={...st.p,vlen:0},off={...st.off};delete off[buildBase(st.type,p).V.length];
+ const r=solve(st.type,p,off,st.splits.filter(x=>!x.face.startsWith('Vestibule')));return r.err?m:r.m}
+function layers(outer,arches){const m=outer,core=body(outer);
  const lo=[0,1,2].map(k=>Math.min(...m.V.map(v=>v[k]))),hi=[0,1,2].map(k=>Math.max(...m.V.map(v=>v[k]))),g=+$('gap').value;
  // Inner: each vertex solved so its adjacent panels sit one gap inward (least squares).
  const c=[(lo[0]+hi[0])/2,0,(lo[2]+hi[2])/2],mid=[c[0],hi[1]/3,c[2]];
- const N=m.F.filter(f=>!f[0].startsWith('Floor')).map(([,f])=>{let n=newell(m.V,f);const L=len(n),p=[0,1,2].map(k=>f.reduce((t,i)=>t+m.V[i][k],0)/f.length),sg=dot(n,sub(p,mid))<0?-1:1;return{f,n:n.map(x=>x*sg/L)}});
- const inner={F:m.F,V:m.V.map((v,i)=>{const M=[[1e-6,0,0],[0,1e-6,0],[0,0,1e-6]],r=[0,0,0];
+ const N=core.F.filter(f=>!f[0].startsWith('Floor')).map(([,f])=>{let n=newell(core.V,f);const L=len(n),p=[0,1,2].map(k=>f.reduce((t,i)=>t+core.V[i][k],0)/f.length),sg=dot(n,sub(p,mid))<0?-1:1;return{f,n:n.map(x=>x*sg/L)}});
+ const inner={F:core.F,V:core.V.map((v,i)=>{const M=[[1e-6,0,0],[0,1e-6,0],[0,0,1e-6]],r=[0,0,0];
   for(const{f,n}of N)if(f.includes(i))for(let a=0;a<3;a++){r[a]-=g*n[a];for(let b=0;b<3;b++)M[a][b]+=n[a]*n[b]}
   if(v[1]<.01){r[1]=0;M[1]=[0,1,0];M[0][1]=M[2][1]=0}
   const det=A=>dot(A[0],cross(A[1],A[2])),D=det(M),d=[0,1,2].map(k=>det(M.map((row,a)=>row.map((x,b)=>b===k?r[a]:x)))/D),L=len(d),lim=L>4*g?4*g/L:1;
   return v.map((x,k)=>x+d[k]*lim)})};
  const add=(pts,color)=>{if(R&&group)group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(...v))),new THREE.LineBasicMaterial({color})))};
- if(vis.inner)for(const[name,face]of m.F)if(!name.startsWith('Floor'))add([...face,face[0]].map(k=>inner.V[k]),0xF27EB5);
+ if(vis.inner)for(const[name,face]of core.F)if(!name.startsWith('Floor'))add([...face,face[0]].map(k=>inner.V[k]),0xF27EB5);
  // Door: an arch projected onto the front of the fabric.
  if(vis.door){const w=+$('dw').value/2,h=+$('dh').value,pts=[];
   for(let i=0;i<=60;i++){const a=Math.PI*(1-i/60),x=c[0]+w*Math.cos(a),y=Math.max(1,h*Math.sin(a));let z=-Infinity;
@@ -547,6 +558,9 @@ rx=makeRx();
 const PAPER={Custom:[0,0],A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]},SC=[1,2,5,10,20,25,50];
 for(const n of SC)$('sps').add(new Option('1:'+n,n));for(const n in PAPER)$('paper').add(new Option(n,n));
 function syncUI(){const o=st.out;$('sc').value=o.s;$('sps').value=SC.includes(o.s)?o.s:'';$('sview').value=o.view;$('paper').value=o.paper;$('land').checked=o.land;$('marg').value=o.margin;for(const k of['pw','ph','space','rollLen'])$(k).value=o[k];$('labels').checked=o.labels;
+ const has=st.type!=='hoop'&&buildBase(st.type,st.p).F.some(f=>/^Front (gable|wall|end)$/.test(f[0]));
+ for(const e of $('vest').querySelectorAll('input')){e.disabled=!has;e.value=st.p[e.dataset.v]||0;e.previousElementSibling.textContent=e.value}
+ $('vinfo').textContent=has?(st.p.vlen>0?'The front face is now open to the vestibule.':''):(st.type==='hoop'?'Hoop tents use Vestibule length under Dimensions.':'This tent type has no front face for a vestibule.');
  const bad=model.F.filter(([,f])=>{const r=flatten(model.V,f);return r.warp>=.01||r.max>.1||r.ang>.1||r.overlap}).length,id=lang==='id';
  $('stat').textContent=`${id?'Desain':'Design'}: ${$('name').value} (${st.type}). ${id?'Titik':'Vertex'}: ${st.v<0?'-':'V'+st.v}. ${id?'Skala':'Scale'} 1:${o.s}. ${id?'Akurasi pola':'Pattern accuracy'}: ${bad?bad+(id?' panel pendekatan':' panel(s) approximate'):(id?'sesuai':'exact')}. ${id?'Geometri valid':'Geometry valid'}. ${dirty?(id?'Belum disimpan':'Unsaved changes'):(id?'Tidak ada perubahan':'No unsaved changes')}.`;
  for(const[k,d]of[['gap',10],['dw',80],['dh',90]])$(k).value=st[k]??d;
@@ -601,6 +615,11 @@ $('labels').onchange=e=>setOut({labels:e.target.checked});
 $('preset').onchange=e=>{if(!e.target.value)return;mark();st.mfg={...st.mfg,seam:+e.target.value};controls();refresh()};
 Object.assign(D,{'Design':'Desain','3D view':'Tampilan 3D','Geometry editor':'Editor geometri','Pattern designer':'Perancang pola','Projects':'Proyek','Edit geometry':'Ubah geometri','Drag a point. Lock':'Seret titik. Kunci','Free':'Bebas','X only':'Hanya X','Y only':'Hanya Y','Z only':'Hanya Z','Apply':'Terapkan','Reset point':'Kembalikan titik','Pattern scale and sheets':'Skala pola dan lembar','Scale':'Skala','Preview':'Pratinjau','Fit to screen':'Pas layar','Scaled view':'Tampilan berskala','Real size':'Ukuran asli','Paper':'Kertas','Landscape':'Lanskap','Margin (mm)':'Margin (mm)','Fit to one sheet':'Paskan ke satu lembar','Save printable sheets (HTML)':'Simpan lembar cetak (HTML)','Paper width (mm)':'Lebar kertas (mm)','Paper height (mm)':'Tinggi kertas (mm)','Show pattern labels':'Tampilkan label pola','Panel spacing (cm)':'Jarak antar-panel (cm)','Length per roll (m, 0 = unlimited)':'Panjang per rol (m, 0 = tanpa batas)','Seam preset':'Pilihan kampuh'});
 rx=makeRx();$('save').addEventListener('click',()=>syncUI());
+$('vest').oninput=e=>{const k=e.target.dataset.v;if(!k)return;const p={...st.p,[k]:+e.target.value},off={...st.off};if(!(p.vlen>0))delete off[buildBase(st.type,p).V.length];
+ const err=solve(st.type,p,off,st.splits).err;if(err){say(err+(st.splits.length?' Remove splits on the front first.':''));syncUI();return}
+ if(lastKey!==k){mark();lastKey=k}st.p=p;st.off=off;st.sel=-1;st.edge='';if(!(p.vlen>0))st.v=-1;say('');refresh()};
+$('vest').onchange=()=>{lastKey=''};
+Object.assign(D,{'Front vestibule (cm)':'Vestibule depan (cm)','Peg moved sideways':'Geser pasak ke samping','The front face is now open to the vestibule.':'Dinding depan kini terbuka ke vestibule.','Hoop tents use Vestibule length under Dimensions.':'Tenda hoop memakai Panjang vestibule di bagian Ukuran.','This tent type has no front face for a vestibule.':'Jenis tenda ini tidak punya sisi depan untuk vestibule.',Vestibule:'Vestibule'});rx=makeRx();
 const [ok,n]=selfTest();$('test').textContent=`Geometry self-test ${ok}/${n} passed`;
 controls();listing();refresh();language();tab('design');setTimeout(fit,50);
 </script></body></html>
