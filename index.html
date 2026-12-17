@@ -27,6 +27,7 @@ button{cursor:pointer}button:hover{border-color:var(--ac2)}:focus-visible{outlin
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:2px 0;border-bottom:1px solid #22324b}td:last-child{text-align:right}tr.sel td{color:var(--ac);font-weight:600}
 textarea{width:100%;height:90px}
 @media(max-width:800px){#app{grid-template:"top" "v" 55vh "l" "r" "st"/1fr;height:auto}}
+.crow{border:1px solid #22324b;border-radius:4px;padding:4px 6px;margin:6px 0}.crow>b{color:var(--ac)}.crow>button{float:right}.crow select{float:right}
 </style></head><body>
 <div id="app">
 <header><nav id="tabs"><button data-tab="design">Design</button><button data-tab="view3d">3D view</button><button data-tab="geo">Geometry editor</button><button data-tab="pattern">Pattern designer</button><button data-tab="cut">Cutting layout</button><button data-tab="projects">Projects</button></nav><b>3D Tent Designer</b>
@@ -41,14 +42,19 @@ textarea{width:100%;height:90px}
 <h2>Saved in this browser</h2><button id="save">Save project</button>
 <select id="list" aria-label="Saved projects" style="width:100%;margin:6px 0"></select>
 <button id="load">Open</button> <button id="dup">Duplicate</button> <button id="del">Delete</button>
-<h2>Orange poles, inner and door (cm)</h2><label>Orange pole 1 height <o></o><input type="range" id="o1" min="20" max="300" value="130"></label><label>Orange pole 2 height <o></o><input type="range" id="o2" min="20" max="300" value="130"></label><label>Gap between outer and inner <o></o><input type="range" id="gap" min="3" max="30" value="10"></label><label>Door width <o></o><input type="range" id="dw" min="30" max="200" value="80"></label><label>Door height <o></o><input type="range" id="dh" min="30" max="200" value="90"></label><p id="finfo"></p><button id="copyv">Copy values</button><div id="isize"><h2>Inner size (cm)</h2><label>Inner width<input type="number" data-in="iw" min="30" max="1000" placeholder="auto"></label><label>Inner length<input type="number" data-in="il" min="30" max="1000" placeholder="auto"></label><label>Inner height<input type="number" data-in="ih" min="20" max="500" placeholder="auto"></label><label>Inner forward or back<input type="number" data-in="iz" min="-300" max="300"></label><button id="iauto">Automatic size</button><p id="iinfo" role="status"></p></div><h2>Mannequin</h2><label>Pose <select id="mpose"><option value="none">Hidden</option><option value="stand">Standing beside tent</option><option value="sit">Sitting inside</option><option value="squat">Crouching inside</option><option value="lie">Lying inside</option></select></label><label>Body height (cm)<input type="number" id="mh" min="100" max="210" value="170"></label><label>Body weight (kg)<input type="number" id="mw" min="25" max="200" value="65"></label><label>Move left or right <input type="range" id="mx" min="-500" max="500" value="0"></label><label>Move forward or back <input type="range" id="mz" min="-500" max="500" value="0"></label><label>Turn body <input type="range" id="mr" min="-180" max="180" value="0"></label><p id="mstat" role="status"></p><h2>Frame and guylines</h2><label>Frame <select id="frame"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option></select></label><label><input type="checkbox" id="guy"> Show guylines</label><label>Guyline angle from ground (°)<input type="range" id="ang" min="30" max="60"></label><div id="guyfig"></div><p id="extra"></p>
+<h2>Orange poles, inner and door (cm)</h2><label>Orange pole 1 height <o></o><input type="range" id="o1" min="20" max="300" value="130"></label><label>Orange pole 2 height <o></o><input type="range" id="o2" min="20" max="300" value="130"></label><label>Gap between outer and inner <o></o><input type="range" id="gap" min="3" max="30" value="10"></label><label>Door width <o></o><input type="range" id="dw" min="30" max="200" value="80"></label><label>Door height <o></o><input type="range" id="dh" min="30" max="200" value="90"></label><p id="finfo"></p><button id="copyv">Copy values</button><div id="isize"><h2>Inner size (cm)</h2><label>Inner width<input type="number" data-in="iw" min="30" max="1000" placeholder="auto"></label><label>Inner length<input type="number" data-in="il" min="30" max="1000" placeholder="auto"></label><label>Inner height<input type="number" data-in="ih" min="20" max="500" placeholder="auto"></label><label>Inner forward or back<input type="number" data-in="iz" min="-300" max="300"></label><button id="iauto">Automatic size</button><p id="iinfo" role="status"></p></div><div id="iedit"><h2>Edit inner</h2><label>Inner point <select id="ivsel"></select></label><label>X<input type="number" id="ivx" step="0.5"></label><label>Y<input type="number" id="ivy" step="0.5" min="0"></label><label>Z<input type="number" id="ivz" step="0.5"></label><label>Inner edge <select id="ied"></select></label><label>Position along the edge (%)<input type="number" id="iat" min="5" max="95" value="50"></label><button id="iaddc">Add corner on inner edge</button> <button id="iremc">Remove last inner corner</button>
+<label><input type="checkbox" id="isym" checked> Keep inner left and right symmetrical</label><button id="ivreset">Reset this point</button> <button id="ivall">Reset all inner points</button><p id="ivinfo" role="status"></p></div>
+<div id="cpoles"><h2>Custom poles</h2><div id="cplist"></div><button id="cpadd">+ Add pole</button><p>X = left or right, Z = front (+) or back (-). Height 0 = up to the fabric.</p></div>
+<div id="cdoors"><h2>Custom doors</h2><div id="cdlist"></div><button id="cdadd">+ Add door</button><p>Offset moves the door along its wall. With no door in this list, one door shows at the front centre.</p></div>
+<h2>Mannequin</h2><label>Pose <select id="mpose"><option value="none">Hidden</option><option value="stand">Standing beside tent</option><option value="sit">Sitting inside</option><option value="squat">Crouching inside</option><option value="lie">Lying inside</option></select></label><label>Body height (cm)<input type="number" id="mh" min="100" max="210" value="170"></label><label>Body weight (kg)<input type="number" id="mw" min="25" max="200" value="65"></label><label>Move left or right <input type="range" id="mx" min="-500" max="500" value="0"></label><label>Move forward or back <input type="range" id="mz" min="-500" max="500" value="0"></label><label>Turn body <input type="range" id="mr" min="-180" max="180" value="0"></label><p id="mstat" role="status"></p><h2>Frame and guylines</h2><label>Frame <select id="frame"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option><option value="corner">Trekking poles at corners</option></select></label><label><input type="checkbox" id="guy"> Show guylines</label><label>Guyline angle from ground (°)<input type="range" id="ang" min="30" max="60"></label><div id="guyfig"></div><p id="extra"></p>
+<label id="ptl">Pattern for <select id="ptarget"><option value="outer">Outer</option><option value="inner">Inner</option></select></label><label id="ifl"><input type="checkbox" id="ifloor" checked> Inner has sewn-in floor</label>
 <div id="mfg"><h2>Fabric and allowances (cm)</h2><label>Seam allowance<input type="number" data-m="seam" step="0.1"></label><label>Hem allowance<input type="number" data-m="hem" step="0.1"></label><label>Roll width<input type="number" data-m="roll"></label><label><input type="checkbox" data-m="hemmed"> Hemmed bottom, no sewn-in floor</label><label><input type="checkbox" data-m="flip"> Allow 180° flip (not for one-way fabric)</label><label><input type="checkbox" data-m="rot"> Allow 90° rotation (ignores grain)</label></div><h2>Pattern scale and sheets</h2><label>Scale <select id="sps"><option value="">Custom</option></select></label><label>1 :<input type="number" id="sc" min="1" max="1000" step="any"></label><label>Preview <select id="sview"><option value="fit">Fit to screen</option><option value="scaled">Scaled view</option><option value="real">Real size</option></select></label><label>Paper <select id="paper"></select></label><label><input type="checkbox" id="land"> Landscape</label><label>Margin (mm)<input type="number" id="marg" min="0" max="50"></label><label>Paper width (mm)<input type="number" id="pw"></label><label>Paper height (mm)<input type="number" id="ph"></label><label><input type="checkbox" id="labels"> Show pattern labels</label><label>Panel spacing (cm)<input type="number" id="space" min="0" max="20" step="0.5"></label><label>Length per roll (m, 0 = unlimited)<input type="number" id="rollLen" min="0" max="1000"></label><label>Seam preset <select id="preset"><option value="">Custom</option><option value="0.5">5 mm</option><option value="1">10 mm</option><option value="1.5">15 mm</option><option value="2">20 mm</option></select></label><button id="fitsheet">Fit to one sheet</button> <button id="sheets">Save printable sheets (HTML)</button><br><button id="fitroll">Split panels to fit roll</button> <button id="svg">Save cutting layout (SVG)</button> <button id="dxf">Save DXF (mm)</button>
 <textarea id="json" hidden readonly aria-label="Project JSON"></textarea></aside>
 <main id="v"></main><div id="eb" hidden style="grid-area:v;align-self:start;z-index:2;background:var(--pn);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">Drag a point. Lock <select id="lock"><option value="-1">Free</option><option value="0">X only</option><option value="1">Y only</option><option value="2">Z only</option></select><button id="eok">Apply</button><button id="eno">Cancel</button><button id="ers">Reset point</button><span id="einfo" role="status"></span></div><div id="pat" hidden></div>
-<aside id="r"><h2>Panels</h2><table id="panels"></table><h2>Split selected panel</h2><select id="axis" aria-label="Cut direction"><option value="1">At a height</option><option value="2">Across the length</option><option value="0">Across the width</option></select> <input id="at" type="number" min="5" max="95" value="50" style="width:60px" aria-label="Cut position in percent">% <button id="split">Split</button> <button id="unsplit">Remove last split</button><h2>Edge lengths</h2><table id="edges"></table><h2>Vertices (x, y, z)</h2><table id="verts"></table><div id="vedit"></div><label><input type="checkbox" id="sym" checked> Keep left and right symmetrical</label></aside>
+<aside id="r"><h2>Panels</h2><table id="panels"></table><h2>Split selected panel</h2><select id="axis" aria-label="Cut direction"><option value="1">At a height</option><option value="2">Across the length</option><option value="0">Across the width</option></select> <input id="at" type="number" min="5" max="95" value="50" style="width:60px" aria-label="Cut position in percent">% <button id="split">Split</button> <button id="unsplit">Remove last split</button><h2>Add corner</h2><p id="addinfo"></p><label>Position along the edge (%)<input id="addt" type="number" min="5" max="95" value="50"></label><label><input type="checkbox" id="addsym" checked> Also add on the mirrored edge</label><button id="addc">Add corner on selected edge</button> <button id="remc">Remove last corner</button><h2>Edge lengths</h2><table id="edges"></table><h2>Vertices (x, y, z)</h2><table id="verts"></table><div id="vedit"></div><label><input type="checkbox" id="sym" checked> Keep left and right symmetrical</label></aside>
 <footer><span id="msg" role="status"></span><span id="sum"></span><span id="test"></span><span id="stat"></span></footer>
 </div>
-<dialog id="nd" style="background:#172438;color:#EDF4FB;border:1px solid #35C4B5;max-width:320px"><h2>New tent</h2><label>Name <input id="nn" value="My tent"></label><label>Starting shape <select id="nt"></select></label><label>Frame <select id="nf"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option></select></label><label><input type="checkbox" id="ng" checked> Show guylines</label><p>For Custom shape, set the number of sides and top size under Dimensions. Undo brings back the previous tent.</p><button id="nok">Create</button> <button id="nno">Cancel</button></dialog>
+<dialog id="nd" style="background:#172438;color:#EDF4FB;border:1px solid #35C4B5;max-width:320px"><h2>New tent</h2><label>Name <input id="nn" value="My tent"></label><label>Starting shape <select id="nt"></select></label><label>Frame <select id="nf"><option value="none">No frame</option><option value="edges">Straight poles on seams</option><option value="arch">Crossing arch poles</option><option value="corner">Trekking poles at corners</option></select></label><label><input type="checkbox" id="ng" checked> Show guylines</label><p>For Custom shape, set the number of sides and top size under Dimensions. Undo brings back the previous tent.</p><button id="nok">Create</button> <button id="nno">Cancel</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -73,6 +79,16 @@ function guys(m,deg){
  const off=v=>v[1]>1&&Math.hypot(v[0],v[2])>1;let pts=(m.G?m.G.map(i=>m.V[i]):m.V).filter(off);
  if(!pts.length)pts=edges(m).map(([k])=>k.split('–').map(Number)).filter(([a,b])=>m.V[a][1]+m.V[b][1]>1).map(([a,b])=>m.V[a].map((x,i)=>(x+m.V[b][i])/2)).filter(off);
  return pts.map(v=>{const d=v[1]/Math.tan(deg*Math.PI/180),r=Math.hypot(v[0],v[2]),peg=[v[0]+v[0]/r*d,0,v[2]+v[2]/r*d];return{from:v,peg,len:len(sub(v,peg))}});
+}
+// Height of the fabric directly above a floor point (x,z): fan-triangulate every non-floor
+// face and, for the triangle containing (x,z), interpolate its plane. Used for corner poles.
+function poleTop(m,x,z){
+ let y=Infinity;
+ for(const[name,f]of m.F){if(name.startsWith('Floor'))continue;
+  for(let n=1;n<f.length-1;n++){const a=m.V[f[0]],b=m.V[f[n]],c=m.V[f[n+1]],d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue;
+   const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v;
+   if(u>=-1e-6&&v>=-1e-6&&w>=-1e-6){const h=u*a[1]+v*b[1]+w*c[1];if(h<y)y=h}}}
+ return y===Infinity?0:y;
 }
 // Optional front vestibule: a ground peg replaces the front face with one triangle per upper edge.
 function build(type,p){
@@ -144,12 +160,19 @@ function invalid(m,V0){
 function solve(type,p,off,splits){
  let err=check(type,p);if(err)return{err};
  if(!((p.vlen??0)>=0&&(p.vlen??0)<=300&&Math.abs(p.vx??0)<=200))return{err:'Vestibule must be 0 to 300 cm long, with a side offset up to 200 cm.'};
- const m=build(type,p),base=m.V.length;
+ const m=build(type,p);let base=m.V.length;
  // Top-end angles move only the highest points, so they survive dimension changes.
  const ang=['lean','side','ridge'].map(k=>p[k]||0);
  if(!(ang.every(v=>Number.isFinite(v)&&Math.abs(v)<=75)&&Math.abs(ang[0])<=30&&Math.abs(ang[1])<=30))return{err:'Lean must be -30 to 30 degrees and ridge slope -75 to 75 degrees.'};
  if(ang.some(v=>v)){const ids=topIds(type,m.V),cz=ids.reduce((s,i)=>s+m.V[i][2],0)/ids.length,[a,b,c]=ang.map(v=>Math.tan(v*Math.PI/180));
   for(const i of ids){const[x,y,z]=m.V[i];m.V[i]=[x+y*b,y+(z-cz)*c,z+y*a]}}
+ // Added corners: a new vertex on an existing edge (a, b) at fraction t from a. Every face along that edge gains it.
+ if(p.adds!==undefined){const A=p.adds;if(!Array.isArray(A)||A.length>40)return{err:'Invalid added corner.'};
+  for(const e of A){const[a,b,t]=Array.isArray(e)?e:[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a!==b&&m.V[a]&&m.V[b]&&t>0&&t<1))return{err:'Invalid added corner.'};
+   const id=m.V.push(m.V[a].map((x,k)=>x+(m.V[b][k]-x)*t))-1;let hit=0;
+   for(const[,g]of m.F)for(let r=0;r<g.length;r++){const u=g[r],w=g[(r+1)%g.length];if((u===a&&w===b)||(u===b&&w===a)){g.splice(r+1,0,id);hit++;break}}
+   if(!hit)return{err:'That edge does not exist.'}}}
+ base=m.V.length;
  const V0=m.V.map(v=>v.slice());
  for(const k in off){const o=off[k];if(!m.V[k]||!Array.isArray(o)||o.length!==3||!o.every(Number.isFinite))return{err:'Invalid vertex offset.'};
   if(m.V[k][1]===0&&o[1]!==0)return{err:'Floor corners must stay on the ground.'};m.V[k]=m.V[k].map((v,j)=>v+o[j])}
@@ -240,7 +263,7 @@ function selfTest(){
 const $=id=>document.getElementById(id),COL=[0x35C4B5,0x6EA8FE,0xF2B866,0xC58CF0,0x56657d];
 const MFG={flip:false,seam:1.5,hem:3,roll:150,hemmed:true,rot:false},MAX={seam:10,hem:15,roll:400},MIN={seam:0,hem:0,roll:30};
 const goodMfg=m=>Object.fromEntries(Object.entries(MFG).map(([k,d])=>{const v=m&&m[k];return[k,typeof d==='boolean'?(typeof v==='boolean'?v:d):(Number.isFinite(v)&&v>=MIN[k]&&v<=MAX[k]?v:d)]}));
-const fresh=(type,p)=>({frame:'none',guy:false,ang:45,type,p,off:{},splits:[],hidden:[],sel:-1,v:-1,edge:'',mfg:{...MFG},out:{s:1,view:'fit',paper:'A4',land:false,margin:10,space:1,rollLen:0,labels:true,pw:210,ph:297}});
+const fresh=(type,p)=>({cp:[],doors:[],ioff:{},iadds:[],ptarget:'outer',ifloor:true,frame:'none',guy:false,ang:45,type,p,off:{},splits:[],hidden:[],sel:-1,v:-1,edge:'',mfg:{...MFG},out:{s:1,view:'fit',paper:'A4',land:false,margin:10,space:1,rollLen:0,labels:true,pw:210,ph:297}});
 let hist=[],redo=[],lastKey='';
 const mark=()=>{hist.push(JSON.stringify(st));if(hist.length>100)hist.shift();redo=[];dirty=true};
 let st=fresh('hoop',{...DEF.hoop}),dirty=false,group,model,R,cam,ctl,scene;
@@ -283,7 +306,7 @@ function refresh(){
  $('panels').innerHTML=m.F.map(([n],i)=>`<tr class="${st.sel===i?'sel':''}"><td><label style="margin:0"><input type="checkbox" data-i="${i}" ${st.hidden.includes(n)?'':'checked'}> ${n}</label></td><td>${A[i].toFixed(3)} m²${W[i]>=.01?`<br>not flat by ${W[i].toFixed(1)} cm, area approximate`:''}</td></tr>`).join('');
  $('edges').innerHTML=edges(m).map(([k,v])=>`<tr class="${st.edge===k?'sel':''}"><td><button data-e="${k}">V${k.replace('–','–V')}</button></td><td>${v.toFixed(1)} cm</td></tr>`).join('');
  $('verts').innerHTML=m.V.map((v,i)=>`<tr class="${st.v===i?'sel':''}"><td>${i<sol.base?`<button data-v="${i}">V${i}</button>`:`V${i} (seam)`}</td><td>${v.map(x=>+x.toFixed(1)).join(', ')}</td></tr>`).join('');
- $('vedit').innerHTML=st.v<0?'<p>Choose a vertex above to edit it.</p>':['X','Y','Z'].map((a,j)=>`<label>V${st.v} ${a}<input type="number" data-j="${j}" value="${+m.V[st.v][j].toFixed(2)}" ${j===1&&build(st.type,st.p).V[st.v][1]===0?'disabled':''}></label>`).join('');
+ $('vedit').innerHTML=st.v<0?'<p>Choose a vertex above to edit it.</p>':['X','Y','Z'].map((a,j)=>`<label>V${st.v} ${a}<input type="number" data-j="${j}" value="${+m.V[st.v][j].toFixed(2)}" ${j===1&&(solve(st.type,st.p,{},[]).m.V[st.v]||[])[1]===0?'disabled':''}></label>`).join('');
  const total=A.reduce((a,b)=>a+b),floor=A.reduce((t,a,i)=>t+(m.F[i][0].startsWith('Floor')?a:0),0);
  $('sum').textContent=`Surface without floor ${(total-floor).toFixed(3)} m², with floor ${total.toFixed(3)} m² (geometric, no allowances or waste). Selected: ${st.sel<0?'none':m.F[st.sel][0]}`;
  const arc=f=>pole(st.p,f,400).reduce((s,v,i,a)=>i?s+len(sub(v,a[i-1])):0,0);
@@ -301,18 +324,18 @@ $('tang').onchange=()=>{lastKey=''};
 $('tang').onclick=e=>{if(e.target.id!=='a0')return;const p={...st.p};delete p.lean;delete p.side;delete p.ridge;mark();if(setTop(p))topControls()};
 function controls(){
  topControls();
- $('type').value=st.type;$('frame').value=st.frame;$('guy').checked=st.guy;$('ang').value=st.ang;
+ $('type').value=st.type;$('frame').value=st.frame;$('guy').checked=st.guy;$('ang').value=st.ang;renderCustom();
  document.querySelectorAll('[data-m]').forEach(i=>{if(i.type==='checkbox')i.checked=st.mfg[i.dataset.m];else i.value=st.mfg[i.dataset.m]});
  $('dims').innerHTML=Object.keys(DEF[st.type]).map(k=>{const a=`min="${LIM[k][0]}" max="${LIM[k][1]}" value="${st.p[k]}" data-k="${k}" ${k==='segs'?'step="2"':''}`;return`<label>${NAMES[k]}<input type="number" ${a}><input type="range" ${a} aria-label="${NAMES[k]} slider"></label>`}).join('');
 }
-$('dims').oninput=e=>{const k=e.target.dataset.k,p={...st.p,[k]:e.target.value===''?NaN:+e.target.value},redo4=k==='segs'&&p.segs!==st.p.segs,off=redo4?{}:st.off,splits=redo4?[]:st.splits,err=solve(st.type,p,off,splits).err;
- if(err){say(err);return}if(lastKey!==k){mark();lastKey=k}const lost=redo4&&(st.splits.length||Object.keys(st.off).length);st.p=p;st.off=off;st.splits=splits;if(redo4){st.sel=st.v=-1;st.edge='';st.hidden=[]}say(lost?'Splits and moved points were reset. Undo restores them.':'');e.target.parentNode.querySelectorAll('input').forEach(i=>{if(i!==e.target)i.value=p[k]});refresh()};
+$('dims').oninput=e=>{const k=e.target.dataset.k,p={...st.p,[k]:e.target.value===''?NaN:+e.target.value},redo4=(k==='segs'||k==='sides')&&p[k]!==st.p[k]&&(delete p.adds,true),off=redo4?{}:st.off,splits=redo4?[]:st.splits,err=solve(st.type,p,off,splits).err;
+ if(err){say(err);return}if(lastKey!==k){mark();lastKey=k}const lost=redo4&&(st.splits.length||Object.keys(st.off).length);st.p=p;st.off=off;st.splits=splits;if(redo4){st.ioff={};st.iadds=[];st.sel=st.v=-1;st.edge='';st.hidden=[]}say(lost?'Splits and moved points were reset. Undo restores them.':'');e.target.parentNode.querySelectorAll('input').forEach(i=>{if(i!==e.target)i.value=p[k]});refresh()};
 $('dims').onchange=e=>{lastKey='';e.target.parentNode.querySelectorAll('input').forEach(i=>i.value=st.p[e.target.dataset.k])};
 $('panels').onchange=e=>{const i=+e.target.dataset.i;const n=model.F[i][0];mark();st.hidden=e.target.checked?st.hidden.filter(x=>x!==n):[...st.hidden,n];dirty=true;refresh()};
 let armed;
 function confirmed(key,text){if(armed===key){armed=null;return true}armed=key;say(text+' Click again to confirm.');return false}
 const migrate=d=>d&&d.version===1?{...d,version:2,out:{...d.out}}:d;
-const data=()=>({version:2,display:{vis:{...vis},pole:$('cPole').checked,num:$('cNum').checked,names:$('cLet').checked,mode:$('mode').value},units:'cm',name:$('name').value.trim()||'Untitled tent',type:st.type,dimensions:st.p,offsets:st.off,splits:st.splits,hidden:st.hidden,mfg:st.mfg,frame:st.frame,guy:st.guy,ang:st.ang,o1:st.o1,o2:st.o2,gap:st.gap,iw:st.iw,il:st.il,ih:st.ih,iz:st.iz,dw:st.dw,dh:st.dh,out:st.out});
+const data=()=>({version:2,display:{vis:{...vis},pole:$('cPole').checked,num:$('cNum').checked,names:$('cLet').checked,mode:$('mode').value},units:'cm',name:$('name').value.trim()||'Untitled tent',type:st.type,dimensions:st.p,offsets:st.off,splits:st.splits,hidden:st.hidden,mfg:st.mfg,frame:st.frame,guy:st.guy,ang:st.ang,o1:st.o1,o2:st.o2,cp:st.cp,doors:st.doors,ioff:st.ioff,iadds:st.iadds,ptarget:st.ptarget,ifloor:st.ifloor,gap:st.gap,iw:st.iw,il:st.il,ih:st.ih,iz:st.iz,dw:st.dw,dh:st.dh,out:st.out});
 function open(d){
  d=migrate(d);
  const p=d&&d.dimensions&&(d.type==='hoop'?{segs:4,...d.dimensions}:d.dimensions),off=d&&d.offsets||{},splits=d&&d.splits||[],
@@ -320,7 +343,13 @@ function open(d){
  if(err){say(err);return}
  const names=build(d.type,p).F.map(f=>f[0]);
  st={...fresh(d.type,{...p}),off,splits,hidden:(Array.isArray(d.hidden)?d.hidden:[]).map(h=>Number.isInteger(h)?names[h]:h).filter(h=>typeof h==='string')};hist=[];redo=[];st.mfg=goodMfg(d.mfg);for(const[k,a,b]of[['gap',3,30],['dw',30,200],['dh',30,200],['iw',30,1000],['il',30,1000],['ih',20,500],['iz',-300,300]])if(d[k]>=a&&d[k]<=b)st[k]=+d[k];const o=d.out||{};if(o.s>=1&&o.s<=1000)st.out.s=+o.s;if(['fit','scaled','real'].includes(o.view))st.out.view=o.view;if(PAPER[o.paper])st.out.paper=o.paper;st.out.land=o.land===true;if(o.margin>=0&&o.margin<=50)st.out.margin=+o.margin;for(const[k,a,b]of[['space',0,20],['rollLen',0,1000],['pw',100,2000],['ph',100,2000]])if(o[k]>=a&&o[k]<=b)st.out[k]=+o[k];st.out.labels=o.labels!==false;
- const q=d.display;if(q){for(const k in vis)if(typeof q.vis?.[k]==='boolean')vis[k]=q.vis[k];for(const[k,i]of[['pole','cPole'],['num','cNum'],['names','cLet']])if(typeof q[k]==='boolean')$(i).checked=q[k];if(['solid','clear','wire'].includes(q.mode))$('mode').value=q.mode}if(['edges','arch'].includes(d.frame))st.frame=d.frame;st.guy=d.guy===true;for(const k of['o1','o2'])if(Number.isFinite(d[k])&&d[k]>=20&&d[k]<=500)st[k]=d[k];if(d.ang>=30&&d.ang<=60)st.ang=+d.ang;
+ const q=d.display;if(q){for(const k in vis)if(typeof q.vis?.[k]==='boolean')vis[k]=q.vis[k];for(const[k,i]of[['pole','cPole'],['num','cNum'],['names','cLet']])if(typeof q[k]==='boolean')$(i).checked=q[k];if(['solid','clear','wire'].includes(q.mode))$('mode').value=q.mode}if(['edges','arch','corner'].includes(d.frame))st.frame=d.frame;st.guy=d.guy===true;for(const k of['o1','o2'])if(Number.isFinite(d[k])&&d[k]>=20&&d[k]<=500)st[k]=d[k];if(d.ang>=30&&d.ang<=60)st.ang=+d.ang;
+ {const num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+ st.cp=(Array.isArray(d.cp)?d.cp:[]).filter(q=>q&&num(q.x,-1000,1000)&&num(q.z,-1000,1000)&&num(q.h,0,600)).map(q=>({x:q.x,z:q.z,h:q.h}));
+ st.doors=(Array.isArray(d.doors)?d.doors:[]).filter(q=>q&&['front','back','left','right'].includes(q.side)&&num(q.off,-1000,1000)&&num(q.w,30,300)&&num(q.h,30,300)).map(q=>({side:q.side,off:q.off,w:q.w,h:q.h}));
+ st.ioff={};st.iadds=(Array.isArray(d.iadds)?d.iadds:[]).filter(e=>Array.isArray(e)&&(e.length===3||e.length===4)&&Number.isInteger(e[0])&&Number.isInteger(e[1])&&e[0]>=0&&e[1]>=0&&e[0]!==e[1]&&e[2]>0&&e[2]<1).slice(0,40);
+ if(d.ioff&&typeof d.ioff==='object')for(const k in d.ioff){const o=d.ioff[k];if((Number.isInteger(+k)||/^n\d+$/.test(k))&&Array.isArray(o)&&o.length===3&&o.every(Number.isFinite))st.ioff[k]=o}
+ st.ptarget=d.ptarget==='inner'?'inner':'outer';st.ifloor=d.ifloor!==false}
  $('name').value=String(d.name||'Untitled tent');dirty=false;controls();refresh();fit();say('Opened '+$('name').value);
 }
 const KEY='tent-projects';let store={},locked=false;
@@ -357,7 +386,8 @@ $('type').onchange=e=>{mark();st={...fresh(e.target.value,{...DEF[e.target.value
 $('view').onchange=fit;$('fit').onclick=fit;$('mode').onchange=refresh;
 function patterns(){
  if($('pat').hidden||!model)return;
- const all=model.F.map(([name,f])=>{const r=flatten(model.V,f),P=r.P;
+ const src=st.ptarget==='inner'&&innerModel?innerModel:model;
+ const all=src.F.map(([name,f])=>{const r=flatten(src.V,f),P=r.P;
   // Turn the longest edge to the bottom.
   const e=r.E.reduce((a,b)=>b.l2>a.l2+1e-6?b:a),g=Math.atan2(P[e.j][1]-P[e.i][1],P[e.j][0]-P[e.i][0]),c=Math.cos(g),s=Math.sin(g);
   const Q=P.map(([x,y])=>[x*c+y*s,x*s-y*c]),xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys);
@@ -373,8 +403,8 @@ function patterns(){
 }
 $('pbtn').onclick=()=>{const p=$('pat');p.hidden=!p.hidden;$('pbtn').textContent=p.hidden?'Show 2D patterns':'Show 3D model';$('pbtn').setAttribute('aria-pressed',!p.hidden);patterns()};
 const polyArea=P=>Math.abs(P.reduce((a,p,i)=>{const q=P[(i+1)%P.length];return a+p[0]*q[1]-q[0]*p[1]},0))/2,span=(P,k)=>(Math.max(...P.map(p=>p[k]))-Math.min(...P.map(p=>p[k]))).toFixed(1);
-function layout(raw){
- const m=st.mfg,pieces=model=>model.F.filter(([n])=>!(m.hemmed&&n.startsWith('Floor'))).map(([name,f])=>{
+function layout(raw,src){
+ const inn=!src&&st.ptarget==='inner'&&!!innerModel;src=src||(inn?innerModel:model);const m=inn?{...st.mfg,hemmed:!st.ifloor}:st.mfg,pieces=model=>model.F.filter(([n])=>!(m.hemmed&&n.startsWith('Floor'))).map(([name,f])=>{
   const hem=f.map((a,i)=>m.hemmed&&model.V[a][1]<.01&&model.V[f[(i+1)%f.length]][1]<.01),D=hem.map(h=>h?m.hem:m.seam);
   let sew=unfold(model.V,f).map(([x,y])=>[x,-y]);
   // Grain: each panel's lowest level edge runs along the roll length.
@@ -388,7 +418,7 @@ function layout(raw){
   const seam=f.map((a,i)=>[a,f[(i+1)%f.length]].map(k=>model.V[k].map(x=>x.toFixed(1))).sort().join('|'));
   return{name,seam,bent:warp(model.V,f)>=.01,sew:sew.map(move),cutl:cutl.map(move),hem,D,w:b.w,h:b.h}});
  // Too-wide flat pieces are halved on a copy, so the design itself is unchanged.
- const c={V:model.V.map(v=>v.slice()),F:model.F.map(([n,f])=>[n,f.slice()])},auto=new Set,copy=c=>({V:c.V.map(v=>v.slice()),F:c.F.map(([n,f])=>[n,f.slice()])});
+ const c={V:src.V.map(v=>v.slice()),F:src.F.map(([n,f])=>[n,f.slice()])},auto=new Set,copy=c=>({V:c.V.map(v=>v.slice()),F:c.F.map(([n,f])=>[n,f.slice()])});
  let items=pieces(c);
  for(let k=0;k<(raw?0:80);k++){const wide=items.find(i=>i.w>m.roll);if(!wide)break;const at=c.F.findIndex(f=>f[0]===wide.name);if(warp(c.V,c.F[at][1])>=.01)break;let best;
   for(const axis of[0,1,2]){const t=copy(c);if(!cut(t,at,axis,.5))continue;const its=pieces(t),w=Math.max(...its.filter(i=>i.name===wide.name+' A'||i.name===wide.name+' B').map(i=>i.w));if(w<wide.w-.1&&(!best||w<best.w))best={w,t,its}}
@@ -399,12 +429,13 @@ function layout(raw){
  const body=r.at.map(it=>{const S=it.sew,n=S.length,sign=Math.sign(S.reduce((s,p,i)=>s+p[0]*S[(i+1)%n][1]-S[(i+1)%n][0]*p[1],0));
   // Notches sit at the middle of each seamed edge, so mating edges line up.
   const notch=S.map((a,i)=>{if(it.hem[i])return'';const b=S[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;return`<path d="M${x} ${y}l${sign*(b[1]-a[1])/l*it.D[i]} ${-sign*(b[0]-a[0])/l*it.D[i]}" stroke="#000" stroke-width=".1"/>`}).join('');
-  return`<g transform="translate(${it.px} ${it.py})">${poly(it.cutl,'stroke-width=".15"')}${poly(S,'stroke-width=".08" stroke-dasharray="1 .6"')}${notch}<text x="${it.w/2}" y="${it.h/2}" font-size="4" text-anchor="middle">${it.name}</text>${st.out.labels?`<text x="${it.w/2}" y="${it.h/2+4}" font-size="2.5" text-anchor="middle">finished ${span(S,0)} × ${span(S,1)} cm, ${(polyArea(S)/1e4).toFixed(3)} m²</text><text x="${it.w/2}" y="${it.h/2+7}" font-size="2.5" text-anchor="middle">cut ${it.w.toFixed(1)} × ${it.h.toFixed(1)} cm, seam ${m.seam} hem ${m.hem}</text><path d="M${it.w/2} ${it.h/2+9}v12m-2-9l2-3l2 3" fill="none" stroke="#000" stroke-width=".2"/>${S.map((a,i)=>{const b=S[(i+1)%n];return`<text x="${(a[0]+b[0])/2*.9+it.w*.05}" y="${(a[1]+b[1])/2*.9+it.h*.05}" font-size="2.5" text-anchor="middle">${it.hem[i]?'HEM':code(it.seam[i])} ${Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)}</text>`}).join('')}`:''}</g>`}).join('');
+  return`<g transform="translate(${it.px} ${it.py})">${poly(it.cutl,'stroke-width=".15"')}${poly(S,'stroke-width=".08" stroke-dasharray="1 .6"')}${notch}<text x="${it.w/2}" y="${it.h/2}" font-size="4" text-anchor="middle">${inn?"IN ":""}${it.name}</text>${st.out.labels?`<text x="${it.w/2}" y="${it.h/2+4}" font-size="2.5" text-anchor="middle">finished ${span(S,0)} × ${span(S,1)} cm, ${(polyArea(S)/1e4).toFixed(3)} m²</text><text x="${it.w/2}" y="${it.h/2+7}" font-size="2.5" text-anchor="middle">cut ${it.w.toFixed(1)} × ${it.h.toFixed(1)} cm, seam ${m.seam} hem ${m.hem}</text><path d="M${it.w/2} ${it.h/2+9}v12m-2-9l2-3l2 3" fill="none" stroke="#000" stroke-width=".2"/>${S.map((a,i)=>{const b=S[(i+1)%n];return`<text x="${(a[0]+b[0])/2*.9+it.w*.05}" y="${(a[1]+b[1])/2*.9+it.h*.05}" font-size="2.5" text-anchor="middle">${it.hem[i]?'HEM':code(it.seam[i])} ${Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)}</text>`}).join('')}`:''}</g>`}).join('');
  const used=r.at.reduce((s,it)=>s+Math.abs(it.cutl.reduce((a,p,i)=>{const q=it.cutl[(i+1)%it.cutl.length];return a+p[0]*q[1]-q[0]*p[1]},0))/2,0);
  const H=Math.ceil(r.length*10)/10;
  return{...r,used,body,H,auto:[...auto],svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${m.roll}cm" height="${H}cm" viewBox="0 0 ${m.roll} ${H}" style="background:#fff">${body}</svg>`};
 }
-function layoutHTML(){
+function layoutHTML(){const h=layoutHTML0();return st.ptarget==='inner'?h.replace('<h2>Cutting layout</h2>','<h2>Cutting layout – inner</h2>'):h}
+function layoutHTML0(){
  const l=layout();
  if(!l.fits&&l.at.every(i=>i.w<=st.mfg.roll))return'<h2>Cutting layout</h2><p>A panel is longer than one roll. Increase the roll length.</p>';
  if(!l.fits)return`<h2>Cutting layout</h2><p><b>Too wide for the ${st.mfg.roll} cm roll:</b> ${l.at.filter(i=>i.w>st.mfg.roll).map(i=>`${i.name} (${i.w.toFixed(0)} cm with allowances)`).join(', ')}. Split these across the width, use a wider roll or try rotation.</p>`;
@@ -413,7 +444,7 @@ function layoutHTML(){
 $('mfg').onchange=e=>{const k=e.target.dataset.m,v=e.target.type==='checkbox'?e.target.checked:+e.target.value;
  if(typeof v==='number'&&(e.target.value===''||v<MIN[k]||v>MAX[k])){say(`Enter ${MIN[k]} to ${MAX[k]} cm.`);controls();return}mark();st.mfg={...st.mfg,[k]:v};say('');patterns()};
 async function saveFile(text,ext,type,ok){
- const filename=(data().name.replace(/[^\w-]+/g,'_')||'tent')+'.'+ext;
+ const filename=(data().name.replace(/[^\w-]+/g,'_')||'tent')+(st.ptarget==='inner'?'_inner':'')+'.'+ext;
  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data:text})}
   else{const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
   say(ok)}
@@ -421,8 +452,8 @@ async function saveFile(text,ext,type,ok){
 $('svg').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(scaled(l),'svg','image/svg+xml','Layout saved.')};
 $('dxf').onclick=()=>{const l=layout();if(!l.fits){say('A panel is wider than the roll.');return}saveFile(dxf(l.at,l.length,st.out.s),'dxf','application/dxf','DXF saved.')};
 // Halve the first too-wide panel along whichever axis narrows it most, then repeat.
-$('fitroll').onclick=()=>{const keep=model,had=st.splits.length;let splits=[...st.splits];
- const trial=s=>{const r=solve(st.type,st.p,st.off,s);if(r.err)return null;model=r.m;return layout(true).at};
+$('fitroll').onclick=()=>{if(st.ptarget==='inner'){say('The inner layout splits wide panels by itself.');return}const keep=model,had=st.splits.length;let splits=[...st.splits];
+ const trial=s=>{const r=solve(st.type,st.p,st.off,s);if(r.err)return null;model=r.m;return layout(true,model).at};
  for(let k=0;k<24;k++){const wide=trial(splits).find(i=>i.w>st.mfg.roll);if(!wide)break;let best;
   for(const axis of[0,1,2]){const s=[...splits,{face:wide.name,axis,t:.5}],at=trial(s);if(!at)continue;
    const w=Math.max(...at.filter(i=>i.name.startsWith(wide.name+' ')).map(i=>i.w));if(w<wide.w-.1&&(!best||w<best.w))best={w,s}}
@@ -451,8 +482,21 @@ function extras(m){
  if(st.frame==='edges')for(const[k]of edges(m)){const[a,b]=k.split('–').map(Number);if(m.V[a][1]+m.V[b][1]>1)lines.push([m.V[a],m.V[b]])}
  if(st.frame==='arch'){const h=Math.max(...m.V.map(v=>v[1])),n=floor.length;
   for(let i=0;i<Math.ceil(n/2);i++){const a=m.V[floor[i]],b=m.V[floor[(i+Math.floor(n/2))%n]];lines.push(Array.from({length:41},(_,j)=>{const t=j/40;return[a[0]+(b[0]-a[0])*t,(st[i%2?'o2':'o1']??h)*Math.sin(Math.PI*t),a[2]+(b[2]-a[2])*t]}))}}
+ // Corner poles: one vertical trekking pole per floor corner, up to the fabric right above it.
+ // The query point is nudged slightly toward the floor centroid so it never lands exactly on a seam.
+ const corner=[];
+ if(st.frame==='corner'){const cx=floor.reduce((s,i)=>s+m.V[i][0],0)/floor.length,cz=floor.reduce((s,i)=>s+m.V[i][2],0)/floor.length;
+  for(const i of floor){const[x,,z]=m.V[i],nx=x+(cx-x)*.01,nz=z+(cz-z)*.01,top=poleTop(m,nx,nz);
+   if(top>1){lines.push([[x,0,z],[x,top,z]]);corner.push(top)}}}
  lines.forEach(l=>line(l,0xFF9F43));
+ // Custom poles: free standing at any floor position (x, z). Height 0 = up to the fabric above that spot.
+ {const idl=lang==='id';let tot=0;
+  (st.cp||[]).forEach((q,i)=>{const top=poleTop(m,q.x,q.z),h=q.h>0?q.h:top;if(!(h>1)){info.push(`${idl?'Tiang kustom':'Custom pole'} ${i+1}: ${idl?'di luar tenda':'outside the tent'}.`);return}
+   line([[q.x,0,q.z],[q.x,h,q.z]],0xFF9F43);line([[q.x-8,1,q.z],[q.x+8,1,q.z]],0xFF9F43);line([[q.x,1,q.z-8],[q.x,1,q.z+8]],0xFF9F43);tot+=h;
+   info.push(`${idl?'Tiang kustom':'Custom pole'} ${i+1} (X ${q.x}, Z ${q.z}): ${h.toFixed(0)} cm`+(q.h>0&&top>0&&q.h>top+.5?(idl?` (lebih tinggi dari kain di titik ini: ${top.toFixed(0)} cm)`:` (taller than the fabric here: ${top.toFixed(0)} cm)`):q.h>0&&!(top>0)?(idl?' (di luar tenda)':' (outside the tent)'):'')+'.')});
+  if(tot)info.push(`${idl?'Total tiang kustom':'Custom poles in total'} ${(tot/100).toFixed(2)} m.`)}
  if(lines.length){const L=lines.reduce((s,l)=>s+l.slice(1).reduce((t,v,i)=>t+len(sub(v,l[i])),0),0);info.push(`Frame length in total ${(L/100).toFixed(2)} m.`)}
+ if(corner.length)info.push(`Corner poles ${corner.length}, each ${Math.min(...corner).toFixed(0)}–${Math.max(...corner).toFixed(0)} cm (adjust trekking poles to these lengths).`)
  const g=st.guy?guys(m,st.ang):[];g.forEach(q=>{line([q.from,q.peg],0xFFD84D);line([q.peg,[q.peg[0],12,q.peg[2]]],0xFFD84D)});
  if(g.length)info.push(`Guylines ${g.length}, rope in total ${(g.reduce((s,q)=>s+q.len+30,0)/100).toFixed(2)} m with 30 cm extra each for knots.`);
  $('extra').textContent=info.join(' ');mannequin(layers(m,lines));draw();
@@ -467,7 +511,7 @@ $('ang').oninput=e=>{if(lastKey!=='ang'){mark();lastKey='ang'}st.ang=+e.target.v
 $('newbtn').onclick=()=>{$('nt').innerHTML=$('type').innerHTML;$('nt').value='custom';$('nd').showModal();if(lang==='id')tr($('nd'))};
 $('nno').onclick=()=>$('nd').close();
 $('nok').onclick=()=>{mark();const t=$('nt').value;st={...fresh(t,{...DEF[t]}),mfg:st.mfg,out:st.out,frame:$('nf').value,guy:$('ng').checked};$('name').value=$('nn').value.trim()||'My tent';$('nd').close();controls();refresh();fit()};
-Object.assign(D,{'Top angle':'Sudut atas','Lean front or back':'Miring depan atau belakang','Lean left or right':'Miring kiri atau kanan','Ridge slope':'Kemiringan bubungan','Reset top angle':'Atur ulang sudut atas','+ New tent':'+ Buat tenda baru','New tent':'Tenda baru','Custom shape':'Bentuk bebas','Number of sides':'Jumlah sisi','Top size':'Ukuran atap','Frame and guylines':'Rangka dan guyline','No frame':'Tanpa rangka','Straight poles on seams':'Pole lurus di sambungan','Crossing arch poles':'Pole lengkung menyilang',Frame:'Rangka','Show guylines':'Tampilkan guyline','Guyline angle from ground':'Sudut guyline dari tanah','Starting shape':'Bentuk awal',Name:'Nama',Create:'Buat',Cancel:'Batal','Frame length in total':'Total panjang rangka','rope in total':'total tali',Guylines:'Guyline',Panel:'Panel'});
+Object.assign(D,{'Top angle':'Sudut atas','Lean front or back':'Miring depan atau belakang','Lean left or right':'Miring kiri atau kanan','Ridge slope':'Kemiringan bubungan','Reset top angle':'Atur ulang sudut atas','+ New tent':'+ Buat tenda baru','New tent':'Tenda baru','Custom shape':'Bentuk bebas','Number of sides':'Jumlah sisi','Top size':'Ukuran atap','Frame and guylines':'Rangka dan guyline','No frame':'Tanpa rangka','Straight poles on seams':'Pole lurus di sambungan','Crossing arch poles':'Pole lengkung menyilang','Trekking poles at corners':'Trekking pole di sudut',Frame:'Rangka','Show guylines':'Tampilkan guyline','Guyline angle from ground':'Sudut guyline dari tanah','Starting shape':'Bentuk awal',Name:'Nama',Create:'Buat',Cancel:'Batal','Frame length in total':'Total panjang rangka','rope in total':'total tali',Guylines:'Guyline',Panel:'Panel','Corner poles':'Tiang sudut','(adjust trekking poles to these lengths).':'(sesuaikan panjang trekking pole dengan ukuran ini).'});
 Object.assign(D,{'Download unavailable or cancelled. Copy the text from the left panel.':'Unduhan tidak tersedia atau dibatalkan. Salin teks dari panel kiri.','Not flat:':'Tidak rata:','These pieces assume a creased surface. Check the fold lines in the panel drawings below before cutting.':'Potongan ini menganggap permukaannya berlipat. Periksa garis lipat pada gambar panel di bawah sebelum memotong.'});
 rx=makeRx();
 $('lang').addEventListener('click',()=>refresh());
@@ -510,8 +554,9 @@ Object.assign(D,{Mannequin:'Manekin',Pose:'Posisi',Hidden:'Sembunyikan','Standin
 Object.assign(D,{'Fabric strips over the arch':'Jumlah bidang kain pada lengkung','Fabric strips must be 4, 6, 8 or 10.':'Jumlah bidang kain harus 4, 6, 8, atau 10.','Splits and moved points were reset. Undo restores them.':'Belahan dan geseran titik diatur ulang. Urungkan untuk mengembalikan.','Split to fit the roll:':'Dibelah agar muat di rol:','The extra seams include allowance.':'Sambungan tambahan sudah diberi kampuh.'});
 rx=makeRx();
 const vis={outer:true,inner:false,door:false,floor:true};
+let innerModel=null,lastCore=null,innerCoreN=0;
 const arcLen=l=>l.slice(1).reduce((t,v,i)=>t+len(sub(v,l[i])),0);
-function body(m){if(!(st.p.vlen>0))return m;const p={...st.p,vlen:0},off={...st.off};delete off[buildBase(st.type,p).V.length];
+function body(m){if(!(st.p.vlen>0))return m;const p={...st.p,vlen:0},off={},nb=buildBase(st.type,p).V.length;for(const k in st.off){const n=+k;if(n<nb)off[k]=st.off[k];else if(n>nb)off[n-1]=st.off[k]}
  const r=solve(st.type,p,off,st.splits.filter(x=>!x.face.startsWith('Vestibule')));return r.err?m:r.m}
 function layers(outer,arches){const m=outer,core=body(outer);
  const lo=[0,1,2].map(k=>Math.min(...m.V.map(v=>v[k]))),hi=[0,1,2].map(k=>Math.max(...m.V.map(v=>v[k]))),g=+$('gap').value;
@@ -526,20 +571,29 @@ function layers(outer,arches){const m=outer,core=body(outer);
  // Custom inner size: stretch the automatic shape to the requested width, length and height (0 = automatic).
  const span=k=>{const a=inner.V.map(v=>v[k]);return[Math.min(...a),Math.max(...a)]},S=[0,1,2].map(span),auto=S.map(([a,b])=>b-a),want=[st.iw,st.ih,st.il].map((v,k)=>v>0?v:auto[k]);
  inner.V=inner.V.map(v=>v.map((x,k)=>k===1?x*want[1]/S[1][1]:(S[k][0]+S[k][1])/2+(x-(S[k][0]+S[k][1])/2)*want[k]/auto[k]+(k===2?st.iz||0:0)));
+ // Inner-only corners: a new vertex on an inner edge. References >= 1e6 mean an earlier added inner corner.
+ inner.F=core.F.map(([n,f])=>[n,f.slice()]);const coreN=inner.V.length,rid=r=>r>=1e6?coreN+(r-1e6):r;innerCoreN=coreN;
+ for(const e of st.iadds||[]){const a=rid(e[0]),b=rid(e[1]),V=inner.V;if(!V[a]||!V[b]||!(e[2]>0&&e[2]<1)){V.push(V[0].slice());continue}
+  const id=V.push(V[a].map((x,k)=>x+(V[b][k]-x)*e[2]))-1;
+  for(const[,g]of inner.F)for(let r=0;r<g.length;r++){const u=g[r],w=g[(r+1)%g.length];if((u===a&&w===b)||(u===b&&w===a)){g.splice(r+1,0,id);break}}}
+ lastCore={V:inner.V.map(v=>v.slice())};
+ for(const k in st.ioff||{}){const o=st.ioff[k],i=k[0]==='n'?coreN+ +k.slice(1):+k;if(inner.V[i]&&Array.isArray(o))inner.V[i]=inner.V[i].map((x,j)=>j===1?Math.max(0,x+o[1]):x+o[j])}
  {const id=lang==='id',out=inner.V.some(v=>!covered(outer,[v[0]*.995,v[1]*.995+.2,v[2]*.995]));
   for(const e of $('isize').querySelectorAll('input'))e.value=st[e.dataset.in]||(e.dataset.in==='iz'?0:'');
   $('iinfo').textContent=`${id?'Inner sekarang: lebar':'Inner now: width'} ${want[0].toFixed(0)}, ${id?'panjang':'length'} ${want[2].toFixed(0)}, ${id?'tinggi':'height'} ${want[1].toFixed(0)} cm.`+(out?(id?' Peringatan: sebagian inner keluar dari outer.':' Warning: part of the inner sticks out of the outer.'):'');
   $('iinfo').style.color=out?'#FF8A8E':''}
  const add=(pts,color)=>{if(R&&group)group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v=>new THREE.Vector3(...v))),new THREE.LineBasicMaterial({color})))};
- if(vis.inner)for(const[name,face]of core.F)if(!name.startsWith('Floor'))add([...face,face[0]].map(k=>inner.V[k]),0xF27EB5);
- // Door: an arch projected onto the front of the fabric.
- if(vis.door){const w=+$('dw').value/2,h=+$('dh').value,pts=[];
-  for(let i=0;i<=60;i++){const a=Math.PI*(1-i/60),x=c[0]+w*Math.cos(a),y=Math.max(1,h*Math.sin(a));let z=-Infinity;
-   for(const[name,q]of m.F){if(name.startsWith('Floor'))continue;for(let n=1;n<q.length-1;n++){const A=m.V[q[0]],B=m.V[q[n]],C=m.V[q[n+1]],d=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);if(Math.abs(d)<1e-9)continue;
-     const u=((B[1]-C[1])*(x-C[0])+(C[0]-B[0])*(y-C[1]))/d,v=((C[1]-A[1])*(x-C[0])+(A[0]-C[0])*(y-C[1]))/d,t=1-u-v;if(u>=-1e-6&&v>=-1e-6&&t>=-1e-6)z=Math.max(z,u*A[2]+v*B[2]+t*C[2])}}
-   if(z>-Infinity)pts.push([x,y,z+1])}
-  if(pts.length>1)add(pts,0x66FF99)}
+ if(vis.inner)for(const[name,face]of inner.F)if(!name.startsWith('Floor'))add([...face,face[0]].map(k=>inner.V[k]),0xF27EB5);
+ // Doors: each arch is projected onto the fabric of the wall it is placed on (front, back, left or right).
+ const doors=st.doors&&st.doors.length?st.doors:[{side:'front',off:0,w:+$('dw').value,h:+$('dh').value}];
+ if(vis.door)doors.forEach(d=>{const fb=d.side==='front'||d.side==='back',ia=fb?0:2,ip=fb?2:0,sg=d.side==='front'||d.side==='right'?1:-1,w=d.w/2,h=d.h,c0=(fb?c[0]:c[2])+d.off,pts=[];
+  for(let j=0;j<=60;j++){const a=Math.PI*(1-j/60),x=c0+w*Math.cos(a),y=Math.max(1,h*Math.sin(a));let z=-Infinity;
+   for(const[name,q]of m.F){if(name.startsWith('Floor'))continue;for(let n=1;n<q.length-1;n++){const A=m.V[q[0]],B=m.V[q[n]],C=m.V[q[n+1]],den=(B[1]-C[1])*(A[ia]-C[ia])+(C[ia]-B[ia])*(A[1]-C[1]);if(Math.abs(den)<1e-9)continue;
+     const u=((B[1]-C[1])*(x-C[ia])+(C[ia]-B[ia])*(y-C[1]))/den,v=((C[1]-A[1])*(x-C[ia])+(A[ia]-C[ia])*(y-C[1]))/den,t=1-u-v;if(u>=-1e-6&&v>=-1e-6&&t>=-1e-6)z=Math.max(z,sg*(u*A[ip]+v*B[ip]+t*C[ip]))}}
+   if(z>-Infinity){const p=[0,0,0];p[ia]=x;p[1]=y;p[ip]=sg*(z+1);pts.push(p)}}
+  if(pts.length>1)add(pts,0x66FF99)});
  const id=lang==='id',info=[];
+ if(vis.door)doors.forEach((d,i)=>info.push(`${id?'Pintu':'Door'} ${i+1}: ${id?{front:'depan',back:'belakang',left:'kiri',right:'kanan'}[d.side]:d.side}, ${d.w} × ${d.h} cm, ${id?'geser':'offset'} ${d.off} cm`));
  arches.forEach((l,i)=>{if(st.frame==='arch')info.push(`${id?'Pole oranye':'Orange pole'} ${i+1}: ${arcLen(l).toFixed(0)} cm`)});
  if(st.type==='hoop')[true,false].forEach((front,i)=>{const h=pole(st.p,front,100);info.push(`${id?(front?'Hoop depan':'Hoop belakang'):(front?'Front hoop':'Rear hoop')}: ${arcLen(h).toFixed(0)} cm`);
   if(st.frame==='arch'){let d=Infinity;for(const l of arches)for(const a of l)for(const b of h)if(a[1]>10)d=Math.min(d,len(sub(a,b)));info.push(`${id?'Jarak terdekat ke oranye':'Closest to orange'}: ${d.toFixed(0)} cm`)}});
@@ -547,6 +601,7 @@ function layers(outer,arches){const m=outer,core=body(outer);
  const peak=Math.round(hi[1]);for(const k of['o1','o2','gap','dw','dh']){const e=$(k);if(k[0]==='o')e.value=st[k]??peak;e.previousElementSibling.textContent=e.value}
  const on={tOuter:vis.outer,tInner:vis.inner,tDoor:vis.door,tFloor:vis.floor,tArch:st.frame==='arch',tPole:$('cPole').checked,tNum:$('cNum').checked,tLet:$('cLet').checked};
  for(const k in on){$(k).setAttribute('aria-pressed',on[k]);$(k).style.background=on[k]?'#35C4B5':'';$(k).style.color=on[k]?'#0B1220':''}
+ innerModel=inner;innerUI(inner);
  return inner;
 }
 for(const[i,k]of[['tOuter','outer'],['tInner','inner'],['tDoor','door'],['tFloor','floor']])$(i).onclick=()=>{vis[k]=!vis[k];refresh()};
@@ -564,7 +619,7 @@ rx=makeRx();
 
 const PAPER={Custom:[0,0],A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]},SC=[1,2,5,10,20,25,50];
 for(const n of SC)$('sps').add(new Option('1:'+n,n));for(const n in PAPER)$('paper').add(new Option(n,n));
-function syncUI(){const o=st.out;$('sc').value=o.s;$('sps').value=SC.includes(o.s)?o.s:'';$('sview').value=o.view;$('paper').value=o.paper;$('land').checked=o.land;$('marg').value=o.margin;for(const k of['pw','ph','space','rollLen'])$(k).value=o[k];$('labels').checked=o.labels;
+function syncUI(){const o=st.out;$('addinfo').textContent=st.edge?`Selected edge: V${st.edge.replace('–','–V')}`:'Select an edge in the list below first.';$('ptarget').value=st.ptarget||'outer';$('ifloor').checked=st.ifloor!==false;$('sc').value=o.s;$('sps').value=SC.includes(o.s)?o.s:'';$('sview').value=o.view;$('paper').value=o.paper;$('land').checked=o.land;$('marg').value=o.margin;for(const k of['pw','ph','space','rollLen'])$(k).value=o[k];$('labels').checked=o.labels;
  const has=st.type!=='hoop'&&buildBase(st.type,st.p).F.some(f=>/^Front (gable|wall|end)$/.test(f[0]));
  for(const e of $('vest').querySelectorAll('input')){e.disabled=!has;e.value=st.p[e.dataset.v]||0;e.previousElementSibling.textContent=e.value}
  $('vinfo').textContent=has?(st.p.vlen>0?'The front face is now open to the vestibule.':''):(st.type==='hoop'?'Hoop tents use Vestibule length under Dimensions.':'This tent type has no front face for a vestibule.');
@@ -613,6 +668,7 @@ if(R){const el=R.domElement,ray=new THREE.Raycaster,V3=v=>new THREE.Vector3(...v
 let g='d';for(const e of $('l').children){if(e.id==='json')continue;const t=e.textContent;
  if(e.tagName==='H2')g=t.startsWith('Saved')?'p':t.startsWith('Pattern scale')?'s':'d';if(e.id==='mfg'||e.id==='fitroll')g='c';
  e.dataset.g=e.id==='name'?'dp':['svg','dxf'].includes(e.id)?'sc':g}
+$('ptl').dataset.g=$('ifl').dataset.g='cs';
 for(const[i,k]of[['rollLen','c'],['space','c'],['preset','c'],['labels','sc']])$(i).closest('label').dataset.g=k;
 function tab(k){if(k!=='geo'&&snap)editEnd();$('app').dataset.tab=k;for(const b of $('tabs').children)b.toggleAttribute('aria-current',b.dataset.tab===k);
  const flat=k==='pattern'||k==='cut';if($('pat').hidden===flat)$('pbtn').click();else patterns();if(k==='geo'&&!snap&&R)$('editg').click()}
@@ -631,6 +687,90 @@ $('isize').onchange=e=>{const k=e.target.dataset.in;if(!k)return;const t=e.targe
  if(v!==0&&!(v>=+t.min&&v<=+t.max)){say(`${t.min} - ${t.max} cm`);refresh();return}mark();st[k]=v;vis.inner=true;say('');refresh()};
 $('iauto').onclick=()=>{mark();for(const k of['iw','il','ih','iz'])delete st[k];refresh()};
 Object.assign(D,{'Inner size (cm)':'Ukuran inner (cm)','Inner width':'Lebar inner','Inner length':'Panjang inner','Inner height':'Tinggi inner','Inner forward or back':'Geser inner depan/belakang','Automatic size':'Ukuran otomatis'});rx=makeRx();
+
+// ===== Custom poles, custom doors, inner editing, inner pattern target =====
+const keyOf=i=>i>=innerCoreN?'n'+(i-innerCoreN):String(i),idxOf=k=>k[0]==='n'?innerCoreN+ +k.slice(1):+k,nmOf=i=>i>=innerCoreN?'N'+(i-innerCoreN+1):'V'+i;
+function innerUI(inner){
+ const nb=buildBase(st.type,st.p).V.length+(st.p.adds||[]).length,idl=lang==='id',sel=$('ivsel'),es=$('ied');
+ const keys=[...Array(nb).keys()].map(String).concat((st.iadds||[]).map((_,k)=>'n'+k));
+ if(sel.dataset.k!==keys.join()){const keep=sel.value;sel.innerHTML='';keys.forEach(k=>sel.add(new Option(k[0]==='n'?'N'+(+k.slice(1)+1):'V'+k,k)));sel.dataset.k=keys.join();sel.value=keys.includes(keep)?keep:'0'}
+ const E=new Set;inner.F.forEach(([,f])=>f.forEach((a,j)=>{const b=f[(j+1)%f.length];E.add(a<b?a+','+b:b+','+a)}));
+ const ek=[...E].join(';');if(es.dataset.k!==ek){const keep=es.value;es.innerHTML='';E.forEach(k=>{const[a,b]=k.split(',').map(Number);es.add(new Option(nmOf(a)+'–'+nmOf(b),k))});es.dataset.k=ek;if(E.has(keep))es.value=keep}
+ const i=idxOf(sel.value||'0'),v=inner.V[i];if(!v)return;
+ for(const[k,j]of[['ivx',0],['ivy',1],['ivz',2]])if(document.activeElement!==$(k))$(k).value=+v[j].toFixed(1);
+ const n=Object.keys(st.ioff||{}).length,c=(st.iadds||[]).length;
+ $('ivinfo').textContent=[c?(idl?`${c} sudut inner ditambah.`:`${c} inner corner(s) added.`):'',n?(idl?`${n} titik inner sudah digeser.`:`${n} inner point(s) moved.`):''].join(' ').trim();
+ if(R&&group&&vis.inner){const P=(ids,c,s)=>group.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(ids.map(k=>new THREE.Vector3(...inner.V[k]))),new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,depthTest:false})));
+  P(keys.map(idxOf).filter(k=>inner.V[k]),0xF27EB5,6);P([i],0xFFD84D,12);
+  if(es.value){const[a,b]=es.value.split(',').map(Number);if(inner.V[a]&&inner.V[b])group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b].map(k=>new THREE.Vector3(...inner.V[k]))),new THREE.LineBasicMaterial({color:0xFFD84D,depthTest:false})))}}
+}
+// Index of the vertex that mirrors vertex i across the centre line (i itself when on the line, -1 if none).
+function mirrorOf(i){const V=lastCore.V;if(!V[i])return -1;if(Math.abs(V[i][0])<.01)return i;
+ return V.findIndex(w=>Math.hypot(w[0]+V[i][0],w[1]-V[i][1],w[2]-V[i][2])<.01)}
+$('ivsel').onchange=()=>{vis.inner=true;refresh()};
+$('ied').onchange=()=>{vis.inner=true;refresh()};
+$('iedit').onchange=e=>{const t=e.target,j=['ivx','ivy','ivz'].indexOf(t.id);if(j<0||!innerModel)return;
+ const i=idxOf($('ivsel').value||'0'),val=t.value===''?NaN:+t.value;if(!Number.isFinite(val)||Math.abs(val)>2000){say('-2000 - 2000 cm');refresh();return}
+ mark();st.ioff=st.ioff||{};const key=keyOf(i),o=(st.ioff[key]||[0,0,0]).slice(),want=j===1?Math.max(0,val):val,cur=innerModel.V[i][j];o[j]+=want-cur;
+ const q=$('isym').checked?mirrorOf(i):-1;
+ if(q===i)o[0]=0;st.ioff[key]=o;if(q>=0&&q!==i)st.ioff[keyOf(q)]=[-o[0],o[1],o[2]];
+ vis.inner=true;say('');refresh()};
+$('ivreset').onclick=()=>{const i=idxOf($('ivsel').value||'0');mark();delete st.ioff[keyOf(i)];if($('isym').checked){const q=mirrorOf(i);if(q>=0)delete st.ioff[keyOf(q)]}vis.inner=true;refresh()};
+$('ivall').onclick=()=>{mark();st.ioff={};refresh()};
+// Add or remove corners on the inner only (the outer is not changed).
+$('iaddc').onclick=()=>{const k=$('ied').value;if(!k||!innerModel){say('Select an inner edge first.');return}
+ const[a,b]=k.split(',').map(Number),t=Math.min(95,Math.max(5,+$('iat').value||50))/100,ref=i=>i>=innerCoreN?1e6+(i-innerCoreN):i,
+  has=(x,y)=>innerModel.F.some(([,f])=>f.some((u,r)=>{const w=f[(r+1)%f.length];return(u===x&&w===y)||(u===y&&w===x)})),add=[[ref(a),ref(b),t]];
+ if($('isym').checked){const ma=mirrorOf(a),mb=mirrorOf(b);if(ma>=0&&mb>=0&&!(ma===a&&mb===b)&&!(ma===b&&mb===a)&&has(ma,mb))add.push([ref(ma),ref(mb),t,1])}
+ if((st.iadds||[]).length+add.length>40){say('Too many inner corners.');return}
+ mark();st.iadds=[...(st.iadds||[]),...add];vis.inner=true;const first=st.iadds.length-add.length;
+ $('ivsel').dataset.k='';$('ivsel').value='n'+first;say(`Added ${add.length} inner corner(s). Select the new point (N) to move it.`);refresh();$('ivsel').value='n'+first;refresh()};
+$('iremc').onclick=()=>{const had=st.iadds||[];if(!had.length){say('There are no inner corners to remove.');return}
+ mark();const adds=had.slice(0,-1);if(adds.length&&had[had.length-1][3]===1)adds.pop();
+ st.iadds=adds;for(const k in st.ioff)if(k[0]==='n'&&+k.slice(1)>=adds.length)delete st.ioff[k];$('ivsel').value='0';say('Removed last inner corner.');refresh()};
+Object.assign(D,{'Inner edge':'Sisi inner','Add corner on inner edge':'Tambah sudut di sisi inner','Remove last inner corner':'Hapus sudut inner terakhir','Select an inner edge first.':'Pilih sisi inner dulu.','There are no inner corners to remove.':'Tidak ada sudut inner untuk dihapus.','Removed last inner corner.':'Sudut inner terakhir dihapus.','Too many inner corners.':'Terlalu banyak sudut inner.'});rx=makeRx();
+
+function renderCustom(){
+ const side={front:'Front',back:'Back',left:'Left',right:'Right'};
+ $('cplist').innerHTML=(st.cp||[]).map((q,i)=>`<div class="crow" data-i="${i}"><b>${i+1}</b><button data-del="${i}" aria-label="Delete">✕</button><label>X<input type="number" data-f="x" value="${q.x}" min="-1000" max="1000"></label><label>Z<input type="number" data-f="z" value="${q.z}" min="-1000" max="1000"></label><label>Height<input type="number" data-f="h" value="${q.h}" min="0" max="600"></label></div>`).join('');
+ $('cdlist').innerHTML=(st.doors||[]).map((d,i)=>`<div class="crow" data-i="${i}"><b>${i+1}</b><button data-del="${i}" aria-label="Delete">✕</button><label>Wall <select data-f="side">${Object.keys(side).map(k=>`<option value="${k}" ${k===d.side?'selected':''}>${side[k]}</option>`).join('')}</select></label><label>Offset<input type="number" data-f="off" value="${d.off}" min="-1000" max="1000"></label><label>Width<input type="number" data-f="w" value="${d.w}" min="30" max="300"></label><label>Height<input type="number" data-f="h" value="${d.h}" min="30" max="300"></label></div>`).join('');
+}
+function editRow(list,key,lim){return e=>{const r=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!r||!f)return;const q=st[key][+r.dataset.i];
+ if(f==='side'){mark();q.side=e.target.value;say('');refresh();return}
+ const v=e.target.value===''?NaN:+e.target.value,[a,b]=lim[f];
+ if(!Number.isFinite(v)||v<a||v>b){say(`${a} - ${b} cm`);e.target.value=q[f];return}
+ mark();q[f]=v;say('');if(key==='doors')vis.door=true;refresh()}}
+$('cplist').onchange=editRow('cplist','cp',{x:[-1000,1000],z:[-1000,1000],h:[0,600]});
+$('cdlist').onchange=editRow('cdlist','doors',{off:[-1000,1000],w:[30,300],h:[30,300]});
+for(const[l,key]of[['cplist','cp'],['cdlist','doors']])$(l).onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;mark();st[key].splice(+i,1);renderCustom();refresh()};
+$('cpadd').onclick=()=>{mark();st.cp.push({x:0,z:0,h:0});renderCustom();refresh()};
+$('cdadd').onclick=()=>{mark();st.doors.push({side:'front',off:0,w:+$('dw').value||80,h:+$('dh').value||90});vis.door=true;renderCustom();refresh()};
+
+$('ptarget').onchange=e=>{mark();st.ptarget=e.target.value;if(st.ptarget==='inner')vis.inner=true;say('');refresh()};
+$('ifloor').onchange=e=>{mark();st.ifloor=e.target.checked;patterns()};
+Object.assign(D,{'Edit inner':'Edit inner','Inner point':'Titik inner','Keep inner left and right symmetrical':'Jaga simetri kiri-kanan inner','Reset this point':'Atur ulang titik ini','Reset all inner points':'Atur ulang semua titik inner','Custom poles':'Tiang kustom','+ Add pole':'+ Tambah tiang','X = left or right, Z = front (+) or back (-). Height 0 = up to the fabric.':'X = kiri/kanan, Z = depan (+) atau belakang (-). Tinggi 0 = sampai kain.','Custom doors':'Pintu kustom','+ Add door':'+ Tambah pintu','Offset moves the door along its wall. With no door in this list, one door shows at the front centre.':'Geser memindahkan pintu sepanjang dindingnya. Bila daftar kosong, satu pintu tampil di tengah depan.','Wall':'Dinding','Offset':'Geser','Pattern for':'Pola untuk','Outer':'Outer','Inner':'Inner','Inner has sewn-in floor':'Inner memakai lantai jahit','Cutting layout – inner':'Pola potong inner'});rx=makeRx();
+
+// ===== Add corner on any edge =====
+$('addc').onclick=()=>{
+ if(!st.edge){say('Select an edge first.');return}
+ const[a,b]=st.edge.split('–').map(Number),t=Math.min(95,Math.max(5,+$('addt').value||50))/100,had=st.p.adds||[];
+ const flat={...st.p};delete flat.lean;delete flat.side;delete flat.ridge;const fs=solve(st.type,flat,{},[]);if(fs.err){say(fs.err);return}
+ const V=fs.m.V,mir=i=>Math.abs(V[i][0])<.01?i:V.findIndex(v=>Math.hypot(v[0]+V[i][0],v[1]-V[i][1],v[2]-V[i][2])<.01);
+ const tries=[[[a,b,t]]];
+ if($('addsym').checked){const ma=mir(a),mb=mir(b);if(ma>=0&&mb>=0&&!(ma===a&&mb===b)&&!(ma===b&&mb===a))tries.unshift([[a,b,t],[ma,mb,t,1]])}
+ let err='',ok=null;
+ for(const add of tries){const p={...st.p,adds:[...had,...add]};err=solve(st.type,p,st.off,st.splits).err;if(!err){ok=p;break}}
+ if(!ok){say(err);return}
+ mark();st.iadds=[];for(const k in st.ioff)if(k[0]==='n')delete st.ioff[k];st.p=ok;st.edge='';st.sel=-1;const n=solve(st.type,st.p,st.off,st.splits).base;st.v=n-(ok.adds.length-had.length);
+ say(`Added ${ok.adds.length-had.length} corner(s). Select the new point and move it (Geometry editor, or the vertex list).`);controls();refresh()};
+$('remc').onclick=()=>{
+ const had=st.p.adds||[];if(!had.length){say('There are no added corners to remove.');return}
+ const adds=had.slice(0,-1);if(adds.length&&had[had.length-1][3]===1)adds.pop();
+ const p={...st.p};if(adds.length)p.adds=adds;else delete p.adds;
+ const keep=solve(st.type,p,{},[]),n=keep.base,off={};for(const k in st.off)if(+k<n)off[k]=st.off[k];
+ const err=solve(st.type,p,off,st.splits).err;if(err){say(err+' Remove splits on that face first.');return}
+ mark();st.p=p;st.off=off;st.ioff={};st.iadds=[];st.v=-1;st.edge='';st.sel=-1;say('Removed last added corner.');controls();refresh()};
+Object.assign(D,{'Add corner':'Tambah sudut','Position along the edge (%)':'Posisi sepanjang sisi (%)','Also add on the mirrored edge':'Tambahkan juga di sisi cermin','Add corner on selected edge':'Tambah sudut di sisi terpilih','Remove last corner':'Hapus sudut terakhir','Invalid added corner.':'Sudut tambahan tidak valid.','That edge does not exist.':'Sisi itu tidak ada.','Select an edge first.':'Pilih sisi dulu.','Select an edge in the list below first.':'Pilih sisi di daftar bawah dulu.','Selected edge:':'Sisi terpilih:','There are no added corners to remove.':'Tidak ada sudut tambahan untuk dihapus.','Removed last added corner.':'Sudut tambahan terakhir dihapus.'});rx=makeRx();
 const [ok,n]=selfTest();$('test').textContent=`Geometry self-test ${ok}/${n} passed`;
 controls();listing();refresh();language();tab('design');setTimeout(fit,50);
 </script></body></html>
