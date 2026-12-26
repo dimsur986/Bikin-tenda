@@ -1,0 +1,51 @@
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg width="26" height="24" viewBox="0 0 42 36" fill="var(--acc)" aria-hidden="true"><path d="M0 31 16 3 20 10 8 31zm12 0L27 5l15 26H27l-4-7h7l-3-5-7 12z"/></svg>
+      <span>Shelter Studio <sup>6.3</sup></span>
+    </div>
+    <nav id="deskNav" aria-label="Navigasi utama"></nav>
+    <div class="tools" id="topTools"></div>
+  </header>
+
+  <main>
+    <aside id="controlsPane" class="half">
+      <div class="sheet-handle" id="sheetHandle">
+        <div class="sheet-grab"></div>
+        <button type="button" class="btn sm" data-do="sheetSnap:peek">Ringkas</button>
+        <button type="button" class="btn sm" data-do="sheetSnap:half">Sedang</button>
+        <button type="button" class="btn sm" data-do="sheetSnap:full">Penuh</button>
+      </div>
+      <div id="controls"></div>
+    </aside>
+
+    <section id="work">
+      <div id="stage">
+        <canvas id="canvas" tabindex="0" aria-label="Visualisasi tenda 3D interaktif. Seret untuk memutar, dua jari untuk zoom dan geser."></canvas>
+        <div id="caption">
+          <button type="button" id="rename" data-do="name"></button>
+          <div id="savedRow"><span id="savedDot"></span><span id="savedText">Menyiapkan...</span></div>
+          <div id="valBadgeWrap"></div>
+        </div>
+        <div class="floating" id="views"></div>
+        <div class="floating" id="zoomBox"></div>
+        <div class="floating" id="display"></div>
+        <div id="orientHint">Seret: putar • Shift+seret: geser • Gulir/cubit: zoom</div>
+        <div id="axesWrap"><svg id="axes" width="68" height="68" aria-hidden="true"></svg></div>
+      </div>
+      <div id="sheet" hidden></div>
+      <div id="metrics"></div>
+    </section>
+  </main>
+
+  <nav id="mobNav" aria-label="Navigasi bawah"></nav>
+</div>
+
+<dialog id="dialog"></dialog>
+<input type="file" id="loadFile" accept=".json,application/json" hidden>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+
+<script>
